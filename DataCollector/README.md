@@ -3,7 +3,7 @@
 The vision of this project is to create an extensible database layer to capture behaviors and count of their correct or incorrect outcomes, followed by multiple user interface options to integrate with this layer, starting out with mobile apps followed by voice assistant integrations.
 
 ## Components
-Components and their interactions are at [a relative link]Components.docx. This will evolve as I build more understanding.
+Components and their interactions are at [Components.docx](./Components.docx). This will evolve as I build more understanding.
 
 ## Item breakdown
 * README.md checkin
@@ -30,5 +30,7 @@ Hope to learn about Azure App Services, Azure Web Apps, DataSync services, Alexa
 ## Resources referenced:
 1. Xamarin app development sample: https://docs.microsoft.com/en-us/azure/developer/mobile-apps/azure-mobile-apps/quickstarts/xamarin-android/?pivots=vs2022-windows
    This sample provides an ASP.NET backend service that connects to a database, and a Xamarin Android frontend (among others) that can interact with the service.
-2. A simpler ASP.NET standalone app development sample: https://docs.microsoft.com/en-us/azure/app-service/app-service-web-tutorial-dotnet-sqldatabase
+2. (Not relevant, refer step 3 with DataSync service) A simpler ASP.NET standalone app development sample: https://docs.microsoft.com/en-us/azure/app-service/app-service-web-tutorial-dotnet-sqldatabase
    A complete ASP.NET standalone app that connects to a SQL Server backend.
+3. Creating ASP.NET Core data sync server: https://docs.microsoft.com/en-us/azure/developer/mobile-apps/azure-mobile-apps/howto/server/dotnet-core. This references a more basic tutorial of creating an ASP.NET core service.
+4. ASP.NET MVC: https://dotnet.microsoft.com/en-us/apps/aspnet/mvc
