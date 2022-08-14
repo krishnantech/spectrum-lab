@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.2.32630.192
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RoutinesDataApi", "RoutinesDataApi\RoutinesDataApi.csproj", "{D8D5C6F9-AB73-4B08-8B31-9A2041267F37}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{D8D5C6F9-AB73-4B08-8B31-9A2041267F37}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D8D5C6F9-AB73-4B08-8B31-9A2041267F37}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D8D5C6F9-AB73-4B08-8B31-9A2041267F37}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D8D5C6F9-AB73-4B08-8B31-9A2041267F37}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {5D46F12B-9A6C-4C30-9671-FB0390A8DA2C}
+	EndGlobalSection
+EndGlobal
