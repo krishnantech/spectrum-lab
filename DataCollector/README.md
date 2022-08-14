@@ -20,7 +20,7 @@ Components and their interactions are at [Components.docx](./Components.docx). T
 * Options for Google Home voice assistant integration.
 
 ## Project Tracking
-In order to keep track of the progress of this project and not drop the ball like on so many other occasions I have done with other stuff, I'm using some ideas from [a link]https://peopleandprojectspodcast.com/index.php/en/podcast-episodes/633-ppp-362-surprising-lessons-from-the-science-of-motivation-2.html . I will update estimated percentage of work done in this project periodically.
+In order to keep track of the progress of this project and not drop the ball like on so many other occasions I have done with other stuff, I'm using some ideas from https://peopleandprojectspodcast.com/index.php/en/podcast-episodes/633-ppp-362-surprising-lessons-from-the-science-of-motivation-2.html . I will update estimated percentage of work done in this project periodically.
 
 1% complete (README.md checkin)
 
