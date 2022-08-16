@@ -31,14 +31,27 @@ namespace RoutinesDataApi.Controllers
             return await _context.Routines.ToListAsync();
         }
 
+        // GET: api/Routines/5/Tasks
+        [HttpGet("{routineId}/Tasks")]
+        public async Task<ActionResult<IEnumerable<RoutineTask>>> GetRoutineTasks(int routineId)
+        {
+            var routine = await GetRoutine(routineId);
+            if (routine == null)
+            {
+                return NotFound();
+            }
+
+            return await _context.RoutineTasks.Where(routineTask => (routineTask.RoutineId == routineId)).ToListAsync();
+        }
+
         // GET: api/Routines/5
         [HttpGet("{id}")]
         public async Task<ActionResult<Routine>> GetRoutine(int id)
         {
-          if (_context.Routines == null)
-          {
-              return NotFound();
-          }
+            if (_context.Routines == null)
+            {
+                return NotFound();
+            }
             var routine = await _context.Routines.FindAsync(id);
 
             if (routine == null)
@@ -47,6 +60,26 @@ namespace RoutinesDataApi.Controllers
             }
 
             return routine;
+        }
+
+        // GET: api/Routines/5/Tasks/1
+        [HttpGet("{routineId}/Tasks/{id}")]
+        public async Task<ActionResult<RoutineTask>> GetRoutineTask(int routineId, int id)
+        {
+            var routine = await GetRoutine(routineId);
+            if (routine == null)
+            {
+                return NotFound();
+            }
+
+            var routineTask = await _context.RoutineTasks.FindAsync(id);
+            if(routineTask == null
+                || routineTask.RoutineId != routineId)
+            {
+                return NotFound();
+            }
+
+            return routineTask;
         }
 
         // PUT: api/Routines/5
@@ -93,6 +126,28 @@ namespace RoutinesDataApi.Controllers
             await _context.SaveChangesAsync();
 
             return CreatedAtAction(nameof(GetRoutine), new { id = routine.Id }, routine);
+        }
+
+        // POST: api/Routines/{routineId}/Tasks
+        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+        [HttpPost("{routineId}/Tasks")]
+        public async Task<ActionResult<RoutineTask>> PostRoutineTask(int routineId, RoutineTask routineTask)
+        {
+            if (_context.RoutineTasks == null)
+            {
+                return Problem("Entity set 'RoutinesDbContext.RoutineTasks'  is null.");
+            }
+
+            var routine = await GetRoutine(routineId);
+            if (routine == null)
+            {
+                return NotFound(routine);
+            }
+
+            _context.RoutineTasks.Add(routineTask);
+            await _context.SaveChangesAsync();
+
+            return CreatedAtAction(nameof(GetRoutineTask), new { id = routineTask.Id }, routineTask);
         }
 
         // DELETE: api/Routines/5

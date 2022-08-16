@@ -8,8 +8,8 @@
 
     public class RoutineTask
     {
-        public long Id { get; set; }
-        public long RoutineId { get; set; }
+        public int Id { get; set; }
+        public int RoutineId { get; set; }
         public string? Name { get; set; }
         public Result TaskResult { get; set; }
         public DateTime TaskTime { get; set; }
