@@ -147,7 +147,7 @@ namespace RoutinesDataApi.Controllers
             _context.RoutineTasks.Add(routineTask);
             await _context.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(GetRoutineTask), new { id = routineTask.Id }, routineTask);
+            return CreatedAtAction(nameof(GetRoutineTask), new { routineId = routineId, id = routineTask.Id }, routineTask);
         }
 
         // DELETE: api/Routines/5
