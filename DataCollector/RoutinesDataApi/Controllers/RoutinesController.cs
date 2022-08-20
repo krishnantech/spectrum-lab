@@ -144,6 +144,12 @@ namespace RoutinesDataApi.Controllers
                 return NotFound(routine);
             }
 
+            // If the task belongs to some other routine, reject it.
+            if(routineTask.RoutineId != routineId)
+            {
+                return BadRequest(string.Format("RoutineTask belongs to a different routine (with id {0}) than expected routine (id {1})", routineTask.RoutineId, routineId));
+            }
+
             _context.RoutineTasks.Add(routineTask);
             await _context.SaveChangesAsync();
 
