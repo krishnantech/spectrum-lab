@@ -1,14 +1,14 @@
 httprepl https://localhost:7131/api/Routines
-post -h Content-Type=application/json -c "{"name":"Toileting"}"
+post -h Content-Type=application/json -c "{"Id":"1","name":"Toileting"}"
 get
-post -h Content-Type=application/json -c "{"name":"Lunch"}"
+post -h Content-Type=application/json -c "{"Id":"2","name":"Lunch"}"
 get
 connect https://localhost:7131/api/Routines/1
 get
 connect https://localhost:7131/api/Routines/1/Tasks
 get
-post -h Content-Type=application/json -c "{"routineId":1, "Name":"Drop pants", "TaskResult":0,"TaskTime":"2022-08-16T10:00:00+00:00"}"
-post -h Content-Type=application/json -c "{"routineId":1, "Name":"Sit on potty", "TaskResult":0,"TaskTime":"2022-08-16T10:00:00+00:00"}"
+post -h Content-Type=application/json -c "{"Id":"1","routineId":1, "Name":"Drop pants", "TaskResult":0,"TaskTime":"2022-08-16T10:00:00+00:00"}"
+post -h Content-Type=application/json -c "{"Id":"2","routineId":1, "Name":"Sit on potty", "TaskResult":0,"TaskTime":"2022-08-16T10:00:00+00:00"}"
 connect https://localhost:7131/api/Routines/1/Tasks/1
 get
 connect https://localhost:7131/api/Routines/1/Tasks/2
@@ -16,4 +16,4 @@ get
 connect https://localhost:7131/api/Routines/1/Tasks/3
 get
 connect https://localhost:7131/api/Routines/1/Tasks
-post -h Content-Type=application/json -c "{"routineId":2, "Name":"Say open", "TaskResult":0,"TaskTime":"2022-08-16T10:00:00+00:00"}"
+post -h Content-Type=application/json -c "{"Id":"3","routineId":2, "Name":"Say open", "TaskResult":0,"TaskTime":"2022-08-16T10:00:00+00:00"}"

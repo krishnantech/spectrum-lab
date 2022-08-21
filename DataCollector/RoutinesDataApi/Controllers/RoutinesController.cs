@@ -33,7 +33,7 @@ namespace RoutinesDataApi.Controllers
 
         // GET: api/Routines/5/Tasks
         [HttpGet("{routineId}/Tasks")]
-        public async Task<ActionResult<IEnumerable<RoutineTask>>> GetRoutineTasks(int routineId)
+        public async Task<ActionResult<IEnumerable<RoutineTask>>> GetRoutineTasks(string routineId)
         {
             var routine = await GetRoutine(routineId);
             if (routine == null)
@@ -46,7 +46,7 @@ namespace RoutinesDataApi.Controllers
 
         // GET: api/Routines/5
         [HttpGet("{id}")]
-        public async Task<ActionResult<Routine>> GetRoutine(int id)
+        public async Task<ActionResult<Routine>> GetRoutine(string id)
         {
             if (_context.Routines == null)
             {
@@ -64,7 +64,7 @@ namespace RoutinesDataApi.Controllers
 
         // GET: api/Routines/5/Tasks/1
         [HttpGet("{routineId}/Tasks/{id}")]
-        public async Task<ActionResult<RoutineTask>> GetRoutineTask(int routineId, int id)
+        public async Task<ActionResult<RoutineTask>> GetRoutineTask(string routineId, string id)
         {
             var routine = await GetRoutine(routineId);
             if (routine == null)
@@ -85,7 +85,7 @@ namespace RoutinesDataApi.Controllers
         // PUT: api/Routines/5
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPut("{id}")]
-        public async Task<IActionResult> PutRoutine(int id, Routine routine)
+        public async Task<IActionResult> PutRoutine(string id, Routine routine)
         {
             if (id != routine.Id)
             {
@@ -131,7 +131,7 @@ namespace RoutinesDataApi.Controllers
         // POST: api/Routines/{routineId}/Tasks
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPost("{routineId}/Tasks")]
-        public async Task<ActionResult<RoutineTask>> PostRoutineTask(int routineId, RoutineTask routineTask)
+        public async Task<ActionResult<RoutineTask>> PostRoutineTask(string routineId, RoutineTask routineTask)
         {
             if (_context.RoutineTasks == null)
             {
@@ -158,7 +158,7 @@ namespace RoutinesDataApi.Controllers
 
         // DELETE: api/Routines/5
         [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteRoutine(int id)
+        public async Task<IActionResult> DeleteRoutine(string id)
         {
             if (_context.Routines == null)
             {
@@ -176,7 +176,7 @@ namespace RoutinesDataApi.Controllers
             return NoContent();
         }
 
-        private bool RoutineExists(int id)
+        private bool RoutineExists(string id)
         {
             return (_context.Routines?.Any(e => e.Id == id)).GetValueOrDefault();
         }

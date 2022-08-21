@@ -1,4 +1,6 @@
-﻿namespace RoutinesDataApi.Models
+﻿using Microsoft.AspNetCore.Datasync.EFCore;
+
+namespace RoutinesDataApi.Models
 {
     public enum Result
     {
@@ -6,10 +8,9 @@
         Failure
     }
 
-    public class RoutineTask
+    public class RoutineTask : EntityTableData
     {
-        public int Id { get; set; }
-        public int RoutineId { get; set; }
+        public string? RoutineId { get; set; }
         public string? Name { get; set; }
         public Result TaskResult { get; set; }
         public DateTime TaskTime { get; set; }

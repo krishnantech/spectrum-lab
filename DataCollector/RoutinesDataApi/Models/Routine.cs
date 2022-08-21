@@ -1,8 +1,9 @@
-﻿namespace RoutinesDataApi.Models
+﻿using Microsoft.AspNetCore.Datasync.EFCore;
+
+namespace RoutinesDataApi.Models
 {
-    public class Routine
+    public class Routine : EntityTableData
     {
-        public int Id { get; set; }
         public string? Name { get; set; }
     }
 }

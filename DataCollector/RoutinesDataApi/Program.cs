@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Datasync;
 using Microsoft.EntityFrameworkCore;
 using RoutinesDataApi.Models;
 
@@ -7,6 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 
 builder.Services.AddControllers();
+builder.Services.AddDatasyncControllers();
 builder.Services.AddDbContext<RoutinesDbContext>(opt =>
     opt.UseInMemoryDatabase("Routines"));
 //builder.Services.AddSwaggerGen(c =>
