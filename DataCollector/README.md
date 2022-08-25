@@ -8,7 +8,7 @@ Components and their interactions are at [Components.docx](./Components.docx). T
 ## Item breakdown
 [done] * README.md checkin
 [done] * Basic ASP.NET web service with in-memory database integration.
-       * Add DataSync support
+[done] * Add DataSync support
        * Understand schema evolution (since this will be crucial as project evolves)
        * Add a Basic Xamarin Android App.
        * Unit tests for datasync Service
@@ -27,7 +27,8 @@ Components and their interactions are at [Components.docx](./Components.docx). T
 ## Project Tracking
 In order to keep track of the progress of this project and not drop the ball like on so many other occasions I have done with other stuff, I'm using some ideas from https://peopleandprojectspodcast.com/index.php/en/podcast-episodes/633-ppp-362-surprising-lessons-from-the-science-of-motivation-2.html . I will update estimated percentage of work done in this project periodically.
 
-3% complete
+## Estimated Completion Percentage
+3% complete (based on above checklist)
 
 ## Learnings
 Hope to learn about Azure App Services, Azure Web Apps, DataSync services, Alexa / Google Home integrations, Xamarin cross-platform development. 
@@ -36,6 +37,10 @@ Hope to learn about Azure App Services, Azure Web Apps, DataSync services, Alexa
 * App Development
 1. Xamarin app development sample: https://docs.microsoft.com/en-us/azure/developer/mobile-apps/azure-mobile-apps/quickstarts/xamarin-android/?pivots=vs2022-windows
    This sample provides an ASP.NET backend service that connects to a database, and a Xamarin Android frontend (among others) that can interact with the service.
+
+* Consuming DataSync Service
+1. How to use the Azure Mobile Apps client library for .NET : Consume the data sync service
+ https://docs.microsoft.com/en-us/azure/developer/mobile-apps/azure-mobile-apps/howto/client/dotnet
 
 * DataSync Service (ASP.NET)
 1. (Not relevant, refer step 3 with DataSync service) A simpler ASP.NET standalone app development sample: https://docs.microsoft.com/en-us/azure/app-service/app-service-web-tutorial-dotnet-sqldatabase
