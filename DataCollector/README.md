@@ -10,7 +10,7 @@ Components and their interactions are at [Components.docx](./Components.docx). T
 [done] * Basic ASP.NET web service with in-memory database integration.
 [done] * Add DataSync support
        * Understand schema evolution (since this will be crucial as project evolves)
-       * Add a Basic Xamarin Android App.
+       * Add a Basic .NET MAUI Android App.
        * Unit tests for datasync Service
        * Real database integration with service
        * Prevent over-posting
@@ -31,12 +31,14 @@ In order to keep track of the progress of this project and not drop the ball lik
 3% complete (based on above checklist)
 
 ## Learnings
-Hope to learn about Azure App Services, Azure Web Apps, DataSync services, Alexa / Google Home integrations, Xamarin cross-platform development. 
+Hope to learn about Azure App Services, Azure Web Apps, DataSync services, Alexa / Google Home integrations, Xamarin/.NET MAUI cross-platform development. 
 
 ## Resources referenced:
 * App Development
-1. Xamarin app development sample: https://docs.microsoft.com/en-us/azure/developer/mobile-apps/azure-mobile-apps/quickstarts/xamarin-android/?pivots=vs2022-windows
+1. Xamarin Hello world https://dotnet.microsoft.com/en-us/learn/xamarin/hello-world-tutorial/intro
+2. Xamarin app development sample: https://docs.microsoft.com/en-us/azure/developer/mobile-apps/azure-mobile-apps/quickstarts/xamarin-android/?pivots=vs2022-windows
    This sample provides an ASP.NET backend service that connects to a database, and a Xamarin Android frontend (among others) that can interact with the service.
+3. .NET MAUI - https://docs.microsoft.com/en-us/dotnet/maui/what-is-maui
 
 * Consuming DataSync Service
 1. How to use the Azure Mobile Apps client library for .NET : Consume the data sync service
