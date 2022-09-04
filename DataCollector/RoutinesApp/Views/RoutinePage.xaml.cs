@@ -4,30 +4,32 @@ namespace RoutinesApp.Views;
 [QueryProperty(nameof(RoutineId), nameof(RoutineId))]
 public partial class RoutinePage : ContentPage
 {
+    string appDataPath = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+
     public string RoutineId
     {
-        set { LoadRoutine(value); }
+        set { LoadRoutine(appDataPath, value); }
     }
 
     public RoutinePage()
     {
         InitializeComponent();
 
-        string appDataPath = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        string randomFileName = $"{Path.GetRandomFileName()}.routines.txt";
-
-        LoadRoutine(Path.Combine(appDataPath, randomFileName));
+        string id = $"{Path.GetRandomFileName()}";
+        LoadRoutine(appDataPath, id);
     }
 
-    private void LoadRoutine(string fileName)
+    private void LoadRoutine(string appDataPath, string id)
     {
-        Models.Routine routineModel = new Models.Routine();
-        routineModel.Id = fileName;
+        string filePath = GetFilePath(id);
 
-        if (File.Exists(fileName))
+        Models.Routine routineModel = new Models.Routine();
+        routineModel.Id = id;
+
+        if (File.Exists(filePath))
         {
-            routineModel.LastModified = File.GetCreationTime(fileName);
-            routineModel.Name = File.ReadAllText(fileName);
+            routineModel.LastModified = File.GetCreationTime(filePath);
+            routineModel.Name = File.ReadAllText(filePath);
         }
 
         BindingContext = routineModel;
@@ -36,7 +38,9 @@ public partial class RoutinePage : ContentPage
     private async void SaveButton_Clicked(object sender, EventArgs e)
     {
         if (BindingContext is Models.Routine routine)
-            File.WriteAllText(routine.Id, TextEditor.Text);
+        {
+            File.WriteAllText(GetFilePath(routine.Id), routine.Name);
+        }            
 
         await Shell.Current.GoToAsync("..");
     }
@@ -46,10 +50,16 @@ public partial class RoutinePage : ContentPage
         if (BindingContext is Models.Routine routine)
         {
             // Delete the file.
-            if (File.Exists(routine.Id))
-                File.Delete(routine.Id);
+            string filePath = GetFilePath(routine.Id);
+            if (File.Exists(filePath))
+                File.Delete(filePath);
         }
 
         await Shell.Current.GoToAsync("..");
+    }
+
+    private string GetFilePath(string id)
+    {
+        return Path.Combine(appDataPath, $"{id}.routines.txt");
     }
 }
