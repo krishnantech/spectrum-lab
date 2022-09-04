@@ -1,4 +1,4 @@
-namespace RoutinesApp;
+namespace RoutinesApp.Views;
 
 public partial class NotePage : ContentPage
 {
