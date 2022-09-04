@@ -7,6 +7,9 @@
             InitializeComponent();
 
             MainPage = new AppShell();
+
+            // Other pages are registered automatically by virtue of them being included in the AppShell's TabBar
+            Routing.RegisterRoute(nameof(Views.NotePage), typeof(Views.NotePage));
         }
     }
 }
