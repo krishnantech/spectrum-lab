@@ -9,7 +9,7 @@
     <TabBar>
         <ShellContent
             Title="Routines"
-            ContentTemplate="{DataTemplate views:AllNotesPage}"
+            ContentTemplate="{DataTemplate views:AllRoutinesPage}"
             Icon="clock" />
 
         <ShellContent
