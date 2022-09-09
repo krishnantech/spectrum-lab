@@ -30,7 +30,7 @@ namespace RoutinesApp.Models
                                         // Each file is used to create a new Routine
                                         .Select(filename => new Routine()
                                         {
-                                            Id = Path.GetFileNameWithoutExtension(filename),
+                                            Id = Path.GetFileName(filename.Replace(".routines.txt","")),
                                             Name = File.ReadAllText(filename),
                                             LastModified = File.GetLastWriteTime(filename)
                                         })
