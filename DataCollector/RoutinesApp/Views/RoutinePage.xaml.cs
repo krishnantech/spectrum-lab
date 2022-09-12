@@ -1,4 +1,6 @@
-using static Android.Content.ClipData;
+using System.Text;
+using System.Text.Json;
+using RoutinesApp.Models;
 namespace RoutinesApp.Views;
 
 [QueryProperty(nameof(RoutineId), nameof(RoutineId))]
@@ -25,11 +27,22 @@ public partial class RoutinePage : ContentPage
 
         Models.Routine routineModel = new Models.Routine();
         routineModel.Id = id;
+        routineModel.Tasks = new List<string>();
 
         if (File.Exists(filePath))
         {
             routineModel.LastModified = File.GetCreationTime(filePath);
-            routineModel.Name = File.ReadAllText(filePath);
+            object deserialized = JsonSerializer.Deserialize(File.ReadAllText(filePath), typeof(Routine));
+            routineModel = deserialized as Routine;
+            if(routineModel != null)
+            {
+                routineModel.LastModified = File.GetCreationTime(filePath);
+                //routineModel.Tasks = new List<string> { "Task1", "Task10", "Task2" };
+            }
+            else 
+            {
+                throw new ArgumentException("${filePath} does not contain a valid Routine");
+            }
         }
 
         BindingContext = routineModel;
@@ -39,10 +52,15 @@ public partial class RoutinePage : ContentPage
     {
         if (BindingContext is Models.Routine routine)
         {
-            File.WriteAllText(GetFilePath(routine.Id), routine.Name);
+            File.WriteAllText(GetFilePath(routine.Id), GetRoutineData(routine));
         }            
 
         await Shell.Current.GoToAsync("..");
+    }
+
+    private static string GetRoutineData(Routine r)
+    {
+        return JsonSerializer.Serialize(r);
     }
 
     private async void DeleteButton_Clicked(object sender, EventArgs e)
@@ -61,5 +79,13 @@ public partial class RoutinePage : ContentPage
     private string GetFilePath(string id)
     {
         return Path.Combine(appDataPath, $"{id}.routines.txt");
+    }
+
+    private void OnNewRoutineTaskCompleted(object sender, EventArgs e)
+    {
+        if (BindingContext is Models.Routine routine)
+        {
+            routine.Tasks.Add(((Entry)sender).Text);
+        }
     }
 }

@@ -10,6 +10,7 @@ namespace RoutinesApp.Models
     {
         public string Id { get; set; }
         public string? Name { get; set; }
+        public List<string> Tasks { get; set; }
         public DateTime LastModified { get; set; }
     }
 }

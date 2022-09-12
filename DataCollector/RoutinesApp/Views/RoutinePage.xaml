@@ -4,11 +4,14 @@
              x:Class="RoutinesApp.Views.RoutinePage"
              Title="RoutinePage">
     <VerticalStackLayout Spacing="10" Margin="5">
+        <Label Text="Routine Name" TextColor="Blue" FontSize="20" FontAttributes="Bold"/>
         <Editor x:Name="TextEditor"
                 Placeholder="Enter routine name"
                 Text="{Binding Name}"
-                HeightRequest="100" />
-
+                HeightRequest="100" 
+                BackgroundColor="Grey"
+                FontSize="20" />
+        
         <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
             <Button Text="Save"
                     Clicked="SaveButton_Clicked" />
@@ -17,5 +20,34 @@
                     Text="Delete"
                     Clicked="DeleteButton_Clicked" />
         </Grid>
+
+        <Line X1="0"
+          Y1="0"
+          X2="400"
+          Y2="0"
+          Stroke="DarkBlue"
+          StrokeDashArray="1,1"
+          StrokeDashOffset="6" />
+
+        <Label Text="Tasks" TextColor="Blue" FontSize="20" FontAttributes="Bold"/>
+
+        <ListView ItemsSource="{Binding Tasks}">
+        </ListView>
+
+        <Line X1="0"
+          Y1="0"
+          X2="400"
+          Y2="0"
+          Stroke="DarkBlue"
+          StrokeDashArray="1,1"
+          StrokeDashOffset="6" />
+
+        <Label Text="Add a new Task?" TextColor="Blue" FontSize="20" FontAttributes="Bold"/>
+
+        <Entry x:Name="NewRoutineTask"
+           Placeholder="New Task to be tracked as part of this Routine"
+           Completed="OnNewRoutineTaskCompleted" 
+           ClearButtonVisibility="WhileEditing" />
+
     </VerticalStackLayout>
 </ContentPage>
