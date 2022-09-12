@@ -33,4 +33,14 @@ public partial class AllRoutinesPage : ContentPage
             routinesCollection.SelectedItem = null;
         }
     }
+
+    private void OnAddRoutineInstanceButtonClicked(object sender, EventArgs e)
+    {
+
+    }
+
+    private void OnEditRoutineInstanceButtonClicked(object sender, EventArgs e)
+    {
+
+    }
 }

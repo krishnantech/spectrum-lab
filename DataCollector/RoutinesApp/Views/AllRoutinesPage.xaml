@@ -23,10 +23,18 @@
         <!-- Define the appearance of each item in the list -->
         <CollectionView.ItemTemplate>
             <DataTemplate>
-                <StackLayout>
-                    <Label Text="{Binding Name}" FontSize="22"/>
-                    <Label Text="{Binding LastModified}" FontSize="14" TextColor="Silver"/>
-                </StackLayout>
+                <HorizontalStackLayout>
+                    <Label Text="{Binding Name}" FontSize="22" WidthRequest="100" HorizontalTextAlignment="Start"/>
+                    <ImageButton Source="{FontImage Glyph='|+', Color=Black, Size=22}"
+                        Clicked="OnAddRoutineInstanceButtonClicked"
+                        HorizontalOptions="FillAndExpand"
+                        VerticalOptions="Center" />
+                    <ImageButton Source="{FontImage Glyph='|Edit|', Color=Black, Size=22}"
+                        WidthRequest="50"
+                        Clicked="OnEditRoutineInstanceButtonClicked"
+                        HorizontalOptions="Start"
+                        VerticalOptions="Center" />
+                </HorizontalStackLayout>
             </DataTemplate>
         </CollectionView.ItemTemplate>
     </CollectionView>
