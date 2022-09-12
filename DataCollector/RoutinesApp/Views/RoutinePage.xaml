@@ -5,12 +5,12 @@
              Title="RoutinePage">
     <VerticalStackLayout Spacing="10" Margin="5">
         <Label Text="Routine Name" TextColor="Blue" FontSize="20" FontAttributes="Bold"/>
-        <Editor x:Name="TextEditor"
-                Placeholder="Enter routine name"
-                Text="{Binding Name}"
-                HeightRequest="100" 
-                BackgroundColor="Grey"
-                FontSize="20" />
+        <Entry x:Name="RoutineName"
+           Placeholder="Name of the Routine"
+           Text="{Binding Name}" 
+           ClearButtonVisibility="WhileEditing" 
+           BackgroundColor="Grey"
+           FontSize="20" />
         
         <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
             <Button Text="Save"
