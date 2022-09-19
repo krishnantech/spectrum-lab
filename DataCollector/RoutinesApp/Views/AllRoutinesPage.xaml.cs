@@ -1,3 +1,5 @@
+using AndroidX.Annotations;
+
 namespace RoutinesApp.Views;
 
 public partial class AllRoutinesPage : ContentPage
@@ -39,8 +41,16 @@ public partial class AllRoutinesPage : ContentPage
 
     }
 
-    private void OnEditRoutineInstanceButtonClicked(object sender, EventArgs e)
+    private async void OnEditRoutineInstanceButtonClicked(object sender, EventArgs e)
     {
+        if(sender is ImageButton)
+        {
+            HorizontalStackLayout row = (((ImageButton)sender).Parent as HorizontalStackLayout);
+            Label idLabel = (row[0] as Label);
+            string routineId = idLabel.Text;
 
+            // Should navigate to "RoutinePage?ItemId=XYZ"
+            await Shell.Current.GoToAsync($"{nameof(RoutinePage)}?{nameof(RoutinePage.RoutineId)}={routineId}");
+        }    
     }
 }
