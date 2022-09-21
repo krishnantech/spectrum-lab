@@ -11,6 +11,7 @@
             // Other pages are registered automatically by virtue of them being included in the AppShell's TabBar
             Routing.RegisterRoute(nameof(Views.NotePage), typeof(Views.NotePage));
             Routing.RegisterRoute(nameof(Views.RoutinePage), typeof(Views.RoutinePage));
+            Routing.RegisterRoute(nameof(Views.RoutineTasksPage), typeof(Views.RoutineTasksPage));
         }
     }
 }

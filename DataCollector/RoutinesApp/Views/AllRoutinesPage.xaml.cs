@@ -1,5 +1,3 @@
-using AndroidX.Annotations;
-
 namespace RoutinesApp.Views;
 
 public partial class AllRoutinesPage : ContentPage
@@ -28,8 +26,8 @@ public partial class AllRoutinesPage : ContentPage
             // Get the routine model
             var routine = (Models.Routine)e.CurrentSelection[0];
 
-            // Should navigate to "RoutinePage?ItemId=XYZ"
-            await Shell.Current.GoToAsync($"{nameof(RoutinePage)}?{nameof(RoutinePage.RoutineId)}={routine.Id}");
+            // Should navigate to "RoutineTasksPage?RoutineId=XYZ"
+            await Shell.Current.GoToAsync($"{nameof(RoutineTasksPage)}?{nameof(RoutineTasksPage.RoutineId)}={routine.Id}");
 
             // Unselect the UI
             routinesCollection.SelectedItem = null;
@@ -38,10 +36,19 @@ public partial class AllRoutinesPage : ContentPage
 
     private void OnAddRoutineInstanceButtonClicked(object sender, EventArgs e)
     {
+        if (sender is ImageButton)
+        {
+            HorizontalStackLayout row = (((ImageButton)sender).Parent as HorizontalStackLayout);
+            Label idLabel = (row[0] as Label);
+            string routineId = idLabel.Text;
 
+            // Should navigate to "RoutinePage?ItemId=XYZ"
+            //await Shell.Current.GoToAsync($"{nameof(RoutinePage)}?{nameof(RoutinePage.RoutineId)}={routineId}");
+            throw new NotImplementedException();
+        }
     }
 
-    private async void OnEditRoutineInstanceButtonClicked(object sender, EventArgs e)
+    private async void OnEditRoutineButtonClicked(object sender, EventArgs e)
     {
         if(sender is ImageButton)
         {

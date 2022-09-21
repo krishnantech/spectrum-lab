@@ -46,7 +46,6 @@ namespace RoutinesApp.Models
             if (routineModel != null)
             {
                 routineModel.LastModified = File.GetCreationTime(filename);
-                //routineModel.Tasks = new List<string> { "Task1", "Task10", "Task2" };
                 return routineModel;
             }
             else

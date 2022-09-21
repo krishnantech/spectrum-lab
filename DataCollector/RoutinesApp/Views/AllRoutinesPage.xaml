@@ -32,7 +32,7 @@
                         VerticalOptions="Center" />
                     <ImageButton Source="edit_icon.png"
                         WidthRequest="50" MaximumHeightRequest="20"
-                        Clicked="OnEditRoutineInstanceButtonClicked"
+                        Clicked="OnEditRoutineButtonClicked"
                         HorizontalOptions="Start"
                         VerticalOptions="Center" />
                 </HorizontalStackLayout>

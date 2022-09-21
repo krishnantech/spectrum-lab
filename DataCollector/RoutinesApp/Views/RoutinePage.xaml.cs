@@ -37,7 +37,6 @@ public partial class RoutinePage : ContentPage
             if(routineModel != null)
             {
                 routineModel.LastModified = File.GetCreationTime(filePath);
-                //routineModel.Tasks = new List<string> { "Task1", "Task10", "Task2" };
             }
             else 
             {
