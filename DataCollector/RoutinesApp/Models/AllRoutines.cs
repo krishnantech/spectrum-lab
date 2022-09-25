@@ -29,7 +29,7 @@ namespace RoutinesApp.Models
                                         .EnumerateFiles(appDataPath, "*.routines.txt")
 
                                         // Each file is used to create a new Routine
-                                        .Select(filename => GetRoutine(filename))
+                                        .Select(filename => Routine.LoadRoutine(filename))
 
                                         // With the final collection of routines, order them by date
                                         .OrderBy(routine => routine.LastModified);
@@ -37,21 +37,6 @@ namespace RoutinesApp.Models
             // Add each note into the ObservableCollection
             foreach (Routine routine in routines)
                 Routines.Add(routine);
-        }
-
-        private Routine GetRoutine(string filename)
-        {
-            object deserialized = JsonSerializer.Deserialize(File.ReadAllText(filename), typeof(Routine));
-            Routine routineModel = deserialized as Routine;
-            if (routineModel != null)
-            {
-                routineModel.LastModified = File.GetCreationTime(filename);
-                return routineModel;
-            }
-            else
-            {
-                throw new ArgumentException("${filePath} does not contain a valid Routine");
-            }
         }
     }
 }

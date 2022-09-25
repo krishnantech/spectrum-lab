@@ -8,6 +8,7 @@ namespace RoutinesApp.Models
 {
     public enum Result
     {
+        NotExecuted,
         Success,
         Failure
     }

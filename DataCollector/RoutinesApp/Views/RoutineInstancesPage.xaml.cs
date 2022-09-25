@@ -1,3 +1,5 @@
+using RoutinesApp.Models;
+
 namespace RoutinesApp.Views;
 
 [QueryProperty(nameof(RoutineId), nameof(RoutineId))]
@@ -27,9 +29,11 @@ public partial class RoutineInstancesPage : ContentPage
         ((Models.RoutineInstances)BindingContext).LoadRoutineInstances(this.RoutineId, this.RoutineName);
     }
 
-    private void Add_Clicked(object sender, EventArgs e)
+    private async void Add_Clicked(object sender, EventArgs e)
     {
-        throw new NotImplementedException();
+        // Should navigate to "RoutineInstanceTasksPage?RoutineId=XYZ&RoutineName=EFG&RoutineInstanceId=ABC"
+        string routineInstanceId = $"{Path.GetRandomFileName()}";
+        await Shell.Current.GoToAsync($"{nameof(RoutineInstanceTasksPage)}?{nameof(RoutineInstanceTasksPage.RoutineId)}={this.RoutineId}&{nameof(RoutineInstanceTasksPage.RoutineName)}={this.RoutineName}&{nameof(RoutineInstanceTasksPage.RoutineInstanceId)}={routineInstanceId}");
     }
 
     private async void instancesCollection_SelectionChanged(object sender, SelectionChangedEventArgs e)

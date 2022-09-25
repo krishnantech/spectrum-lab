@@ -13,6 +13,8 @@ namespace RoutinesApp.Models
         public ObservableCollection<RoutineInstanceTask> Tasks { get; set; } = new ObservableCollection<RoutineInstanceTask>();
         public string RoutineName { get; set; } = string.Empty;
 
+        static string AppDataPath = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+
         public void LoadRoutineInstanceTasks(string routineId, string routineName, string routineInstanceId)
         {
             Tasks.Clear();
@@ -25,6 +27,8 @@ namespace RoutinesApp.Models
             if(!Directory.Exists(routineInstanceTasksPath))
             {
                 Directory.CreateDirectory(routineInstanceTasksPath);
+                // hydrate tasks for a new routine instance
+                this.HydrateRoutineInstanceTasksForNewRoutine(routineId, routineInstanceId);
             }
     
             // Use Linq extensions to load the *.routineInstanceTasks.txt files.
@@ -42,6 +46,27 @@ namespace RoutinesApp.Models
             // Add each note into the ObservableCollection
             foreach (RoutineInstanceTask routineInstanceTask in routineInstanceTasks)
                 Tasks.Add(routineInstanceTask);
+        }
+
+        private void HydrateRoutineInstanceTasksForNewRoutine(string routineId, string routineInstanceId)
+        {
+            string filePath = Routine.GetFilePath(RoutineInstanceTasks.AppDataPath, routineId);
+            Models.Routine routine = Routine.LoadRoutine(filePath);
+            foreach(string taskName in routine.Tasks)
+            {
+                string routineInstanceTaskId = $"{Path.GetRandomFileName()}";
+                RoutineInstanceTask task = new RoutineInstanceTask()
+                {
+                    Id = routineInstanceTaskId,
+                    Name = taskName,
+                    RoutineId = routineId,
+                    RoutineInstanceId = routineInstanceId,
+                    TaskResult = Result.NotExecuted,
+                    TaskTime = DateTime.Now
+                };
+
+                Tasks.Add(task);
+            }
         }
 
         private RoutineInstanceTask GetRoutineInstanceTask(string filename)

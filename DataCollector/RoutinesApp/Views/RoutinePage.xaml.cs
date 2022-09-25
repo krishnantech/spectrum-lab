@@ -23,7 +23,7 @@ public partial class RoutinePage : ContentPage
 
     private void LoadRoutine(string appDataPath, string id)
     {
-        string filePath = GetFilePath(id);
+        string filePath = Routine.GetFilePath(appDataPath, id);
 
         Models.Routine routineModel = new Models.Routine();
         routineModel.Id = id;
@@ -51,7 +51,7 @@ public partial class RoutinePage : ContentPage
     {
         if (BindingContext is Models.Routine routine)
         {
-            File.WriteAllText(GetFilePath(routine.Id), GetRoutineData(routine));
+            File.WriteAllText(Routine.GetFilePath(appDataPath, routine.Id), GetRoutineData(routine));
         }            
 
         await Shell.Current.GoToAsync("..");
@@ -67,17 +67,12 @@ public partial class RoutinePage : ContentPage
         if (BindingContext is Models.Routine routine)
         {
             // Delete the file.
-            string filePath = GetFilePath(routine.Id);
+            string filePath = Routine.GetFilePath(appDataPath, routine.Id);
             if (File.Exists(filePath))
                 File.Delete(filePath);
         }
 
         await Shell.Current.GoToAsync("..");
-    }
-
-    private string GetFilePath(string id)
-    {
-        return Path.Combine(appDataPath, $"{id}.routines.txt");
     }
 
     private void OnNewRoutineTaskCompleted(object sender, EventArgs e)
