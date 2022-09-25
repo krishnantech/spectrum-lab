@@ -1,0 +1,61 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Linq;
+using System.Text;
+using System.Text.Json;
+using System.Threading.Tasks;
+
+namespace RoutinesApp.Models
+{
+    internal class RoutineInstanceTasks
+    {
+        public ObservableCollection<RoutineInstanceTask> Tasks { get; set; } = new ObservableCollection<RoutineInstanceTask>();
+        public string RoutineName { get; set; } = string.Empty;
+
+        public void LoadRoutineInstanceTasks(string routineId, string routineName, string routineInstanceId)
+        {
+            Tasks.Clear();
+            this.RoutineName = string.Concat(routineName, "_", routineInstanceId);
+
+            // Get the folder where the routines are stored.
+            string appDataPath = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            string routineInstanceTasksPath = Path.Combine(appDataPath, routineId, routineInstanceId);
+
+            if(!Directory.Exists(routineInstanceTasksPath))
+            {
+                Directory.CreateDirectory(routineInstanceTasksPath);
+            }
+    
+            // Use Linq extensions to load the *.routineInstanceTasks.txt files.
+            IEnumerable<RoutineInstanceTask> routineInstanceTasks = Directory
+
+                                        // Select the file names from the directory
+                                        .EnumerateFiles(routineInstanceTasksPath, "*.routineInstanceTasks.txt")
+
+                                        // Each file is used to create a new RoutineInstanceTask
+                                        .Select(filename => GetRoutineInstanceTask(filename))
+
+                                        // With the final collection of routineTasks, order them by date
+                                        .OrderBy(routineInstanceTask => routineInstanceTask.TaskTime);
+
+            // Add each note into the ObservableCollection
+            foreach (RoutineInstanceTask routineInstanceTask in routineInstanceTasks)
+                Tasks.Add(routineInstanceTask);
+        }
+
+        private RoutineInstanceTask GetRoutineInstanceTask(string filename)
+        {
+            object deserialized = JsonSerializer.Deserialize(File.ReadAllText(filename), typeof(RoutineInstanceTask));
+            RoutineInstanceTask routineInstanceTaskModel = deserialized as RoutineInstanceTask;
+            if (routineInstanceTaskModel != null)
+            {
+                return routineInstanceTaskModel;
+            }
+            else
+            {
+                throw new ArgumentException("${filePath} does not contain a valid RoutineInstanceTask");
+            }
+        }
+    }
+}

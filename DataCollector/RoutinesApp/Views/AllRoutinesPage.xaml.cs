@@ -26,8 +26,8 @@ public partial class AllRoutinesPage : ContentPage
             // Get the routine model
             var routine = (Models.Routine)e.CurrentSelection[0];
 
-            // Should navigate to "RoutineTasksPage?RoutineId=XYZ"
-            await Shell.Current.GoToAsync($"{nameof(RoutineTasksPage)}?{nameof(RoutineTasksPage.RoutineId)}={routine.Id}");
+            // Should navigate to "RoutineInstancesPage?RoutineId=XYZ&RoutineName=ABC"
+            await Shell.Current.GoToAsync($"{nameof(RoutineInstancesPage)}?{nameof(RoutineInstancesPage.RoutineId)}={routine.Id}&{nameof(RoutineInstancesPage.RoutineName)}={routine.Name}");
 
             // Unselect the UI
             routinesCollection.SelectedItem = null;

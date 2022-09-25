@@ -35,7 +35,10 @@
     <MauiXaml Update="Resources\Styles\Styles.xaml">
       <SubType>Designer</SubType>
     </MauiXaml>
-    <MauiXaml Update="Views\RoutineTasksPage.xaml">
+    <MauiXaml Update="Views\RoutineInstancesPage.xaml">
+      <SubType>Designer</SubType>
+    </MauiXaml>
+    <MauiXaml Update="Views\RoutineInstanceTasksPage.xaml">
       <SubType>Designer</SubType>
     </MauiXaml>
   </ItemGroup>

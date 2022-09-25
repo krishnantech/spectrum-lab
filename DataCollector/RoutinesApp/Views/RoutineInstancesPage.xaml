@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="RoutinesApp.Views.RoutineTasksPage"
+             x:Class="RoutinesApp.Views.RoutineInstancesPage"
              Title="{Binding RoutineName}">
     
     <!-- Add an item to the toolbar -->
@@ -10,11 +10,11 @@
     </ContentPage.ToolbarItems>
 
     <!-- Display routines in a list -->
-    <CollectionView x:Name="routineTasksCollection"
-                        ItemsSource="{Binding Tasks}"
+    <CollectionView x:Name="routineInstancesCollection"
+                        ItemsSource="{Binding Instances}"
                         Margin="20"
                         SelectionMode="Single"                    
-                        SelectionChanged="tasksCollection_SelectionChanged">
+                        SelectionChanged="instancesCollection_SelectionChanged">
 
         <!-- Designate how the collection of items are laid out -->
         <CollectionView.ItemsLayout>
@@ -25,9 +25,6 @@
         <CollectionView.ItemTemplate>
             <DataTemplate>
                 <HorizontalStackLayout>
-                    <Label Text="{Binding Id}" IsVisible="false"/>
-                    <Label Text="{Binding Name}" FontSize="22" WidthRequest="100" HorizontalTextAlignment="Start"/>
-                    <Label Text="{Binding Result}" FontSize="22" WidthRequest="100" HorizontalTextAlignment="Start"/>
                     <Label Text="{Binding TaskTime}" FontSize="10" WidthRequest="50" HorizontalTextAlignment="Start"/>
                 </HorizontalStackLayout>
             </DataTemplate>

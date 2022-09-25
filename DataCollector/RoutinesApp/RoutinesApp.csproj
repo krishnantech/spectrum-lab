@@ -59,6 +59,15 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <Compile Update="Views\RoutineInstancesPage.xaml.cs">
+	    <DependentUpon>RoutineInstancesPage.xaml</DependentUpon>
+	  </Compile>
+	  <Compile Update="Views\RoutineInstanceTasksPage.xaml.cs">
+	    <DependentUpon>RoutineInstanceTasksPage.xaml</DependentUpon>
+	  </Compile>
+	</ItemGroup>
+
+	<ItemGroup>
 	  <MauiXaml Update="Views\AboutPage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
@@ -71,7 +80,10 @@
 	  <MauiXaml Update="Views\NotePage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
-	  <MauiXaml Update="Views\RoutineTasksPage.xaml">
+	  <MauiXaml Update="Views\RoutineInstancesPage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
+	  <MauiXaml Update="Views\RoutineInstanceTasksPage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
 	</ItemGroup>

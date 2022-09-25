@@ -12,10 +12,11 @@ namespace RoutinesApp.Models
         Failure
     }
 
-    internal class RoutineTask
+    internal class RoutineInstanceTask
     {
         public string Id { get; set; }
         public string RoutineId { get; set; }
+        public string RoutineInstanceId { get; set; }
         public string? Name { get; set; }
         public Result TaskResult { get; set; }
         public DateTime TaskTime { get; set; }
