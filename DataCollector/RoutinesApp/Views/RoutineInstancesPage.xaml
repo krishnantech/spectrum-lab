@@ -25,7 +25,7 @@
         <CollectionView.ItemTemplate>
             <DataTemplate>
                 <HorizontalStackLayout>
-                    <Label Text="{Binding TaskTime}" FontSize="10" WidthRequest="50" HorizontalTextAlignment="Start"/>
+                    <Label Text="{Binding TaskTime}" FontSize="20" WidthRequest="250" HorizontalTextAlignment="Start"/>
                 </HorizontalStackLayout>
             </DataTemplate>
         </CollectionView.ItemTemplate>

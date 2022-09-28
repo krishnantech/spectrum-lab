@@ -47,7 +47,7 @@ namespace RoutinesApp.Models
             IEnumerable<RoutineInstanceTask> routineInstanceTasks = Directory
 
                                         // Select the file names from the directory
-                                        .EnumerateFiles(routineInstanceTasksPath, "*.routineInstanceTasks.txt")
+                                        .EnumerateFiles(routineInstanceTasksPath, "*.routineInstanceTask.txt")
 
                                         // Each file is used to create a new RoutineInstanceTask
                                         .Select(filename => GetRoutineInstanceTask(filename))
@@ -88,7 +88,7 @@ namespace RoutinesApp.Models
 
             foreach(var task in Tasks)
             {
-                File.WriteAllText(RoutineInstanceTasks.GetFilePath(routineInstanceTasksPath, task.RoutineInstanceId), 
+                File.WriteAllText(RoutineInstanceTasks.GetFilePath(routineInstanceTasksPath, task.Id), 
                     SerializeRoutineInstanceData(task));
             }
         }
@@ -115,9 +115,9 @@ namespace RoutinesApp.Models
             return JsonSerializer.Serialize(routineInstanceTask);
         }
 
-        private static string GetFilePath(string routineInstanceTasksPath, string routineInstanceId)
+        private static string GetFilePath(string routineInstanceTasksPath, string routineInstanceTaskId)
         {
-            return Path.Combine(routineInstanceTasksPath, $"{routineInstanceId}.routineInstanceTasks.txt");
+            return Path.Combine(routineInstanceTasksPath, $"{routineInstanceTaskId}.routineInstanceTask.txt");
         }
 
         private RoutineInstanceTask GetRoutineInstanceTask(string filename)
