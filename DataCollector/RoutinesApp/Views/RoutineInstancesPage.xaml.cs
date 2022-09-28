@@ -11,7 +11,6 @@ public partial class RoutineInstancesPage : ContentPage
     public RoutineInstancesPage()
 	{
 		InitializeComponent();
-        BindingContext = new Models.RoutineInstances();
     }
 
     public string RoutineId
@@ -26,13 +25,17 @@ public partial class RoutineInstancesPage : ContentPage
 
     protected override void OnAppearing()
     {
-        ((Models.RoutineInstances)BindingContext).LoadRoutineInstances(this.RoutineId, this.RoutineName);
+        BindingContext = new Models.RoutineInstances(this.RoutineId, this.RoutineName);
+        ((Models.RoutineInstances)BindingContext).LoadRoutineInstances();
     }
 
     private async void Add_Clicked(object sender, EventArgs e)
     {
         // Should navigate to "RoutineInstanceTasksPage?RoutineId=XYZ&RoutineName=EFG&RoutineInstanceId=ABC"
         string routineInstanceId = $"{Path.GetRandomFileName()}";
+        RoutineInstance routineInstance = new RoutineInstance(routineInstanceId, this.RoutineId, DateTime.Now, DateTime.Now);
+
+        ((Models.RoutineInstances)BindingContext).SaveRoutineInstance(routineInstance);
         await Shell.Current.GoToAsync($"{nameof(RoutineInstanceTasksPage)}?{nameof(RoutineInstanceTasksPage.RoutineId)}={this.RoutineId}&{nameof(RoutineInstanceTasksPage.RoutineName)}={this.RoutineName}&{nameof(RoutineInstanceTasksPage.RoutineInstanceId)}={routineInstanceId}");
     }
 

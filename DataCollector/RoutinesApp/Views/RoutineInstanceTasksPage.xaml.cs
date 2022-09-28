@@ -1,3 +1,6 @@
+using RoutinesApp.Models;
+using System.Threading.Tasks;
+
 namespace RoutinesApp.Views;
 
 [QueryProperty(nameof(RoutineId), nameof(RoutineId))]
@@ -28,8 +31,8 @@ public partial class RoutineInstanceTasksPage : ContentPage
 
     protected override void OnAppearing()
     {
-        BindingContext = new Models.RoutineInstanceTasks(this.RoutineId, this.RoutineName, this.RoutineInstanceId);
-        ((Models.RoutineInstanceTasks)BindingContext).LoadRoutineInstanceTasks(this.RoutineId, this.RoutineName, this.RoutineInstanceId);
+        BindingContext = new Models.RoutineInstanceTasks(this.RoutineId, this.RoutineName, this.RoutineInstanceId, DateTime.Now);
+        ((Models.RoutineInstanceTasks)BindingContext).LoadRoutineInstanceTasks();
     }
 
     private void tasksCollection_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -48,7 +51,7 @@ public partial class RoutineInstanceTasksPage : ContentPage
     {
         if (BindingContext is Models.RoutineInstanceTasks routineInstanceTasks)
         {
-            ((Models.RoutineInstanceTasks)BindingContext).SaveRoutineInstanceTasks(this.RoutineId, this.RoutineInstanceId);
+            ((Models.RoutineInstanceTasks)BindingContext).SaveRoutineInstanceTasks();
         }
 
         await Shell.Current.GoToAsync("..");

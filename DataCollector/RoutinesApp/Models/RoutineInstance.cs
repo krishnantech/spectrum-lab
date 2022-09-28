@@ -8,6 +8,14 @@ namespace RoutinesApp.Models
 {
     internal class RoutineInstance
     {
+        public RoutineInstance(string id, string routineId, DateTime taskTime, DateTime lastModified)
+        {
+            this.Id = id;
+            this.RoutineId = routineId;
+            this.TaskTime = taskTime;
+            this.LastModified = lastModified;   
+        }
+
         public string Id { get; set; }
         public string RoutineId { get; set; }
         public DateTime TaskTime { get; set; }

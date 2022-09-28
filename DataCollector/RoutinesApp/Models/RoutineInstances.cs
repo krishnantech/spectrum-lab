@@ -11,22 +11,28 @@ namespace RoutinesApp.Models
     internal class RoutineInstances
     {
         public ObservableCollection<RoutineInstance> Instances { get; set; } = new ObservableCollection<RoutineInstance>();
+        public string RoutineId { get; set; }
         public string RoutineName { get; set; } = string.Empty;
 
-        public void LoadRoutineInstances(string routineId, string routineName)
+        public RoutineInstances(string routineId, string routineName)
+        {
+            this.RoutineId = routineId;
+            this.RoutineName = routineName;
+        }
+
+        public void LoadRoutineInstances()
         {
             Instances.Clear();
-            this.RoutineName = routineName;
 
             // Get the folder where the routines are stored.
             string appDataPath = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            string routineInstancesPath = Path.Combine(appDataPath, routineId);
+            string routineInstancesPath = Path.Combine(appDataPath, this.RoutineId);
 
             // Use Linq extensions to load the *.routineInstances.txt files.
             IEnumerable<RoutineInstance> routineInstances = Directory
 
                                         // Select the file names from the directory
-                                        .EnumerateFiles(appDataPath, "*.routineInstances.txt")
+                                        .EnumerateFiles(routineInstancesPath, "*.routineInstance.txt")
 
                                         // Each file is used to create a new RoutineInstance
                                         .Select(filename => GetRoutineInstance(filename))
@@ -37,6 +43,13 @@ namespace RoutinesApp.Models
             // Add each note into the ObservableCollection
             foreach (RoutineInstance instance in routineInstances)
                 Instances.Add(instance);
+        }
+
+        public static string GetFilePath(string routineId, string routineInstanceId)
+        {
+            string appDataPath = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            string routineInstancePath = Path.Combine(appDataPath, routineId, $"{routineInstanceId}.routineInstance.txt");
+            return routineInstancePath;
         }
 
         private RoutineInstance GetRoutineInstance(string filename)
@@ -52,6 +65,18 @@ namespace RoutinesApp.Models
             {
                 throw new ArgumentException("${filePath} does not contain a valid Routine");
             }
+        }
+
+        private static string SerializeRoutineInstance(RoutineInstance instance)
+        {
+            return JsonSerializer.Serialize(instance);
+        }
+
+        internal void SaveRoutineInstance(RoutineInstance routineInstance)
+        {
+            string routineInstanceFilePath = RoutineInstances.GetFilePath(this.RoutineId, routineInstance.Id);
+            string serialized = RoutineInstances.SerializeRoutineInstance(routineInstance);
+            File.WriteAllText(routineInstanceFilePath, serialized);
         }
     }
 }
