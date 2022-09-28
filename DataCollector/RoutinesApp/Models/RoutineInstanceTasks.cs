@@ -15,12 +15,22 @@ namespace RoutinesApp.Models
 
         static string AppDataPath = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
 
+        public string RoutineId { get; set; }
+        public string RoutineInstanceId { get; set; }
+
+        public RoutineInstanceTasks(string routineId, string routineName, string routineInstanceId)
+        {
+            this.RoutineId = routineId;
+            this.RoutineName = routineName;
+            this.RoutineInstanceId = routineInstanceId;
+        }
+
         public void LoadRoutineInstanceTasks(string routineId, string routineName, string routineInstanceId)
         {
             Tasks.Clear();
             this.RoutineName = string.Concat(routineName, "_", routineInstanceId);
 
-            // Get the folder where the routines are stored.
+            // Get the folder where the routine instance's tasks are stored.
             string appDataPath = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
             string routineInstanceTasksPath = Path.Combine(appDataPath, routineId, routineInstanceId);
 
@@ -67,6 +77,40 @@ namespace RoutinesApp.Models
 
                 Tasks.Add(task);
             }
+        }
+
+        public void SaveRoutineInstanceTasks(string routineId, string routineInstanceId)
+        {
+            string appDataPath = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            string routineInstanceTasksPath = Path.Combine(appDataPath, routineId, routineInstanceId);
+
+            foreach(var task in Tasks)
+            {
+                File.WriteAllText(RoutineInstanceTasks.GetFilePath(routineInstanceTasksPath, task.RoutineInstanceId), 
+                    SerializeRoutineInstanceData(task));
+            }
+        }
+
+        public void DeleteRoutineInstanceTasks(string routineId, string routineInstanceId)
+        {
+            string appDataPath = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            string routineInstanceTasksPath = Path.Combine(appDataPath, routineId, routineInstanceId);
+
+            foreach (var task in Tasks)
+            {
+                File.WriteAllText(RoutineInstanceTasks.GetFilePath(routineInstanceTasksPath, task.RoutineInstanceId),
+                    SerializeRoutineInstanceData(task));
+            }
+        }
+
+        private static string SerializeRoutineInstanceData(RoutineInstanceTask routineInstanceTask)
+        {
+            return JsonSerializer.Serialize(routineInstanceTask);
+        }
+
+        private static string GetFilePath(string routineInstanceTasksPath, string routineInstanceId)
+        {
+            return Path.Combine(routineInstanceTasksPath, $"{routineInstanceId}.routineInstanceTasks.txt");
         }
 
         private RoutineInstanceTask GetRoutineInstanceTask(string filename)

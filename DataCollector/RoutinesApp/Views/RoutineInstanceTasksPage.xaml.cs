@@ -9,8 +9,7 @@ public partial class RoutineInstanceTasksPage : ContentPage
 
     public RoutineInstanceTasksPage()
 	{
-		InitializeComponent();
-        BindingContext = new Models.RoutineInstanceTasks();
+		InitializeComponent();        
     }
 
     public string RoutineId
@@ -29,6 +28,7 @@ public partial class RoutineInstanceTasksPage : ContentPage
 
     protected override void OnAppearing()
     {
+        BindingContext = new Models.RoutineInstanceTasks(this.RoutineId, this.RoutineName, this.RoutineInstanceId);
         ((Models.RoutineInstanceTasks)BindingContext).LoadRoutineInstanceTasks(this.RoutineId, this.RoutineName, this.RoutineInstanceId);
     }
 
@@ -44,13 +44,26 @@ public partial class RoutineInstanceTasksPage : ContentPage
         }
     }
 
-    private void SaveButton_Clicked(object sender, EventArgs e)
+    private async void SaveButton_Clicked(object sender, EventArgs e)
     {
+        if (BindingContext is Models.RoutineInstanceTasks routineInstanceTasks)
+        {
+            ((Models.RoutineInstanceTasks)BindingContext).SaveRoutineInstanceTasks(this.RoutineId, this.RoutineInstanceId);
+        }
 
+        await Shell.Current.GoToAsync("..");
     }
 
-    private void DeleteButton_Clicked(object sender, EventArgs e)
+    private async void DeleteButton_Clicked(object sender, EventArgs e)
     {
+        //if (BindingContext is Models.RoutineInstanceTasks routineInstanceTasks)
+        //{
+        //    // Delete the file.
+        //    string filePath = Routine.GetFilePath(appDataPath, routine.Id);
+        //    if (File.Exists(filePath))
+        //        File.Delete(filePath);
+        //}
 
+        await Shell.Current.GoToAsync("..");
     }
 }
