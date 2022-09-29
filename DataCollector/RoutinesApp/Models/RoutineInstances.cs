@@ -28,6 +28,11 @@ namespace RoutinesApp.Models
             string appDataPath = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
             string routineInstancesPath = Path.Combine(appDataPath, this.RoutineId);
 
+            if (!Directory.Exists(routineInstancesPath))
+            {
+                Directory.CreateDirectory(routineInstancesPath);
+            }
+
             // Use Linq extensions to load the *.routineInstances.txt files.
             IEnumerable<RoutineInstance> routineInstances = Directory
 

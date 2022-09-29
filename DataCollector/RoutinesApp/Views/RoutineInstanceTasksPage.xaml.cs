@@ -59,13 +59,10 @@ public partial class RoutineInstanceTasksPage : ContentPage
 
     private async void DeleteButton_Clicked(object sender, EventArgs e)
     {
-        //if (BindingContext is Models.RoutineInstanceTasks routineInstanceTasks)
-        //{
-        //    // Delete the file.
-        //    string filePath = Routine.GetFilePath(appDataPath, routine.Id);
-        //    if (File.Exists(filePath))
-        //        File.Delete(filePath);
-        //}
+        if (BindingContext is Models.RoutineInstanceTasks routineInstanceTasks)
+        {
+            ((Models.RoutineInstanceTasks)BindingContext).DeleteRoutineInstanceTasks();
+        }
 
         await Shell.Current.GoToAsync("..");
     }
