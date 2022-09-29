@@ -100,7 +100,7 @@ namespace RoutinesApp.Models
 
             if(Directory.Exists(routineInstanceTasksPath))
             {
-                Directory.Delete(routineInstanceTasksPath);
+                Directory.Delete(routineInstanceTasksPath, true /* bRecursive */);
             }
 
             string routineInstancePath = RoutineInstances.GetFilePath(this.RoutineId, this.RoutineInstanceId);
