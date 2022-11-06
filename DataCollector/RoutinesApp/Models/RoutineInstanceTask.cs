@@ -21,5 +21,9 @@ namespace RoutinesApp.Models
         public string? Name { get; set; }
         public Result TaskResult { get; set; }
         public DateTime TaskTime { get; set; }
+        public bool Success { get { return TaskResult == Result.Success || TaskResult == Result.NotExecuted; }  }
+        public bool Failure { get { return TaskResult == Result.Failure || TaskResult == Result.NotExecuted; } }
+        public double SuccessOpacity { get { return (Success == true) ? 1.0 : 0.5; } }
+        public double FailureOpacity { get { return (Failure == true) ? 1.0 : 0.5; } }
     }
 }

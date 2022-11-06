@@ -33,6 +33,9 @@ public partial class RoutineInstanceTasksPage : ContentPage
     {
         BindingContext = new Models.RoutineInstanceTasks(this.RoutineId, this.RoutineName, this.RoutineInstanceId, DateTime.Now);
         ((Models.RoutineInstanceTasks)BindingContext).LoadRoutineInstanceTasks();
+
+        // grey out appropriate buttons
+
     }
 
     private void tasksCollection_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -65,5 +68,53 @@ public partial class RoutineInstanceTasksPage : ContentPage
         }
 
         await Shell.Current.GoToAsync("..");
+    }
+
+    private void Success_Clicked(object sender, EventArgs e)
+    {
+        if (sender is ImageButton)
+        {
+            SetChoice(sender as ImageButton, Result.Success);
+        }
+    }
+
+    private void Failure_Clicked(object sender, EventArgs e)
+    {
+        if (sender is ImageButton)
+        {
+            SetChoice(sender as ImageButton, Result.Failure); 
+        }
+    }
+    
+    private void SetChoice(ImageButton sender, Result result)
+    {
+        HorizontalStackLayout row = (((ImageButton)sender).Parent as HorizontalStackLayout);
+        Label idLabel = (row[0] as Label);
+        string routineInstanceTaskId = idLabel.Text;
+        ((Models.RoutineInstanceTasks)BindingContext).SetTaskResult(routineInstanceTaskId, result);
+
+        // the below is a workaround until I figure out automatic updates to MAUI UI when an ObservableCollection's properties change.
+
+        ImageButton greenTickButton = row[2] as ImageButton;
+        ImageButton redXButton = row[3] as ImageButton;
+        switch (result)
+        {
+            case Result.Success:
+                {
+                    greenTickButton.Opacity = 1.0;
+                    redXButton.Opacity = 0.5;
+                }
+                break;
+
+            case Result.Failure:
+                {
+                    greenTickButton.Opacity = 0.5;
+                    redXButton.Opacity = 1.0;
+                }
+                break;
+
+            case Result.NotExecuted:
+                throw new ArgumentException("Unexpected parameter value", "result");
+        }
     }
 }

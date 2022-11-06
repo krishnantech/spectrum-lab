@@ -110,6 +110,11 @@ namespace RoutinesApp.Models
             }
         }
 
+        public void SetTaskResult(string routineInstanceTaskId, Result taskResult)
+        {
+            Tasks.Single(routineInstanceTask => routineInstanceTask.Id == routineInstanceTaskId).TaskResult = taskResult;
+        }
+
         private static string SerializeRoutineInstanceData(RoutineInstanceTask routineInstanceTask)
         {
             return JsonSerializer.Serialize(routineInstanceTask);
