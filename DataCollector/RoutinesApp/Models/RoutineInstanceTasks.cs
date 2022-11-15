@@ -50,7 +50,7 @@ namespace RoutinesApp.Models
                                         .EnumerateFiles(routineInstanceTasksPath, "*.routineInstanceTask.txt")
 
                                         // Each file is used to create a new RoutineInstanceTask
-                                        .Select(filename => GetRoutineInstanceTask(filename))
+                                        .Select(filename => LoadRoutineInstanceTask(filename))
 
                                         // With the final collection of routineTasks, order them by date
                                         .OrderBy(routineInstanceTask => routineInstanceTask.TaskTime);
@@ -115,6 +115,11 @@ namespace RoutinesApp.Models
             Tasks.Single(routineInstanceTask => routineInstanceTask.Id == routineInstanceTaskId).TaskResult = taskResult;
         }
 
+        public RoutineInstanceTask GetRoutineInstanceTask(string routineInstanceTaskId)
+        {
+            return Tasks.Single(routineInstanceTask => routineInstanceTask.Id == routineInstanceTaskId);
+        }
+
         private static string SerializeRoutineInstanceData(RoutineInstanceTask routineInstanceTask)
         {
             return JsonSerializer.Serialize(routineInstanceTask);
@@ -125,7 +130,7 @@ namespace RoutinesApp.Models
             return Path.Combine(routineInstanceTasksPath, $"{routineInstanceTaskId}.routineInstanceTask.txt");
         }
 
-        private RoutineInstanceTask GetRoutineInstanceTask(string filename)
+        private RoutineInstanceTask LoadRoutineInstanceTask(string filename)
         {
             object deserialized = JsonSerializer.Deserialize(File.ReadAllText(filename), typeof(RoutineInstanceTask));
             RoutineInstanceTask routineInstanceTaskModel = deserialized as RoutineInstanceTask;

@@ -33,9 +33,6 @@ public partial class RoutineInstanceTasksPage : ContentPage
     {
         BindingContext = new Models.RoutineInstanceTasks(this.RoutineId, this.RoutineName, this.RoutineInstanceId, DateTime.Now);
         ((Models.RoutineInstanceTasks)BindingContext).LoadRoutineInstanceTasks();
-
-        // grey out appropriate buttons
-
     }
 
     private void tasksCollection_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -92,29 +89,18 @@ public partial class RoutineInstanceTasksPage : ContentPage
         Label idLabel = (row[0] as Label);
         string routineInstanceTaskId = idLabel.Text;
         ((Models.RoutineInstanceTasks)BindingContext).SetTaskResult(routineInstanceTaskId, result);
+        RoutineInstanceTask routineInstanceTask = ((Models.RoutineInstanceTasks)BindingContext).GetRoutineInstanceTask(routineInstanceTaskId);
 
         // the below is a workaround until I figure out automatic updates to MAUI UI when an ObservableCollection's properties change.
 
         ImageButton greenTickButton = row[2] as ImageButton;
         ImageButton redXButton = row[3] as ImageButton;
-        switch (result)
-        {
-            case Result.Success:
-                {
-                    greenTickButton.Opacity = 1.0;
-                    redXButton.Opacity = 0.5;
-                }
-                break;
-
-            case Result.Failure:
-                {
-                    greenTickButton.Opacity = 0.5;
-                    redXButton.Opacity = 1.0;
-                }
-                break;
-
-            case Result.NotExecuted:
-                throw new ArgumentException("Unexpected parameter value", "result");
-        }
+        greenTickButton.Opacity = routineInstanceTask.SuccessOpacity;
+        greenTickButton.WidthRequest = routineInstanceTask.SuccessButtonDimension;
+        greenTickButton.MaximumHeightRequest = routineInstanceTask.SuccessButtonDimension;
+        
+        redXButton.Opacity = routineInstanceTask.FailureOpacity;
+        redXButton.WidthRequest = routineInstanceTask.FailureButtonDimension;
+        redXButton.MaximumHeightRequest = routineInstanceTask.FailureButtonDimension;
     }
 }
