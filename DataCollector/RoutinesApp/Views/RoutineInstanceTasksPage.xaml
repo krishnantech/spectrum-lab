@@ -23,8 +23,8 @@
                         <Label Text="{Binding Id}" IsVisible="false"/>
                         <Label Text="{Binding Name}" FontSize="15" WidthRequest="100" HorizontalTextAlignment="Start"/>
                         <!-- <Label Text="{Binding TaskResult}" FontSize="15" WidthRequest="100" HorizontalTextAlignment="Center" IsVisible="false"/> -->
-                        <ImageButton Source="green_tick.png" WidthRequest="50" MaximumHeightRequest="20" Clicked="Success_Clicked" Opacity="{Binding SuccessOpacity}"/>
-                        <ImageButton Source="red_x.png" WidthRequest="50" MaximumHeightRequest="20" Clicked="Failure_Clicked" Opacity="{Binding FailureOpacity}"/>
+                        <ImageButton Source="green_tick.png" WidthRequest="{Binding SuccessButtonDimension}" MaximumHeightRequest="{Binding SuccessButtonDimension}" Clicked="Success_Clicked" Opacity="{Binding SuccessOpacity}"/>
+                        <ImageButton Source="red_x.png" WidthRequest="{Binding FailureButtonDimension}" MaximumHeightRequest="{Binding FailureButtonDimension}" Clicked="Failure_Clicked" Opacity="{Binding FailureOpacity}"/>
                     </HorizontalStackLayout>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
