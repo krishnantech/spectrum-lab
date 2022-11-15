@@ -1,4 +1,4 @@
-x# Behavior Data Collector
+# Behavior Data Collector
 
 The vision of this project is to create an extensible database layer to capture behaviors and count of their correct or incorrect outcomes, followed by multiple user interface options to integrate with this layer, starting out with mobile apps followed by voice assistant integrations.
 
