@@ -47,7 +47,7 @@
         <Entry x:Name="NewRoutineTask"
            Placeholder="New Task to be tracked as part of this Routine"
            Completed="OnNewRoutineTaskCompleted" 
-           ClearButtonVisibility="WhileEditing" />
+           ClearButtonVisibility="WhileEditing"  />
 
     </VerticalStackLayout>
 </ContentPage>

@@ -1,6 +1,8 @@
 using System.Text;
 using System.Text.Json;
 using RoutinesApp.Models;
+using static System.Net.Mime.MediaTypeNames;
+
 namespace RoutinesApp.Views;
 
 [QueryProperty(nameof(RoutineId), nameof(RoutineId))]
@@ -80,6 +82,7 @@ public partial class RoutinePage : ContentPage
         if (BindingContext is Models.Routine routine)
         {
             routine.Tasks.Add(((Entry)sender).Text);
+            ((Entry)sender).Text = String.Empty;
         }
     }
 }
