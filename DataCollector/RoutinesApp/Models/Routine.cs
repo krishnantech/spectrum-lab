@@ -8,11 +8,21 @@ using System.Threading.Tasks;
 
 namespace RoutinesApp.Models
 {
+    internal class RoutineTask
+    {
+        public RoutineTask(string name)
+        {
+            this.Name = name;
+        }
+
+        public string Name { get; set; }
+    }
+
     internal class Routine
     {
         public string Id { get; set; }
         public string? Name { get; set; }
-        public ObservableCollection<string> Tasks { get; set; }
+        public ObservableCollection<RoutineTask> Tasks { get; set; }
         public DateTime LastModified { get; set; }
 
         internal static Routine LoadRoutine(string filename)

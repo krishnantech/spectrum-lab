@@ -64,8 +64,9 @@ namespace RoutinesApp.Models
         {
             string filePath = Routine.GetFilePath(RoutineInstanceTasks.AppDataPath, this.RoutineId);
             Models.Routine routine = Routine.LoadRoutine(filePath);
-            foreach(string taskName in routine.Tasks)
+            foreach(RoutineTask routineTask in routine.Tasks)
             {
+                string taskName = routineTask.Name;
                 string routineInstanceTaskId = $"{Path.GetRandomFileName()}";
                 RoutineInstanceTask task = new RoutineInstanceTask()
                 {
