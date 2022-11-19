@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
@@ -11,7 +12,7 @@ namespace RoutinesApp.Models
     {
         public string Id { get; set; }
         public string? Name { get; set; }
-        public List<string> Tasks { get; set; }
+        public ObservableCollection<string> Tasks { get; set; }
         public DateTime LastModified { get; set; }
 
         internal static Routine LoadRoutine(string filename)

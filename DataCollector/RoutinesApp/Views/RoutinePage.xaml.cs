@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Text;
 using System.Text.Json;
 using RoutinesApp.Models;
@@ -29,7 +30,7 @@ public partial class RoutinePage : ContentPage
 
         Models.Routine routineModel = new Models.Routine();
         routineModel.Id = id;
-        routineModel.Tasks = new List<string>();
+        routineModel.Tasks = new ObservableCollection<string>();
 
         if (File.Exists(filePath))
         {
