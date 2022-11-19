@@ -40,6 +40,7 @@ Hope to learn about Azure App Services, Azure Web Apps, DataSync services, Alexa
    This sample provides an ASP.NET backend service that connects to a database, and a Xamarin Android frontend (among others) that can interact with the service.
 3. .NET MAUI - https://docs.microsoft.com/en-us/dotnet/maui/what-is-maui
 4. Basic .NET MAUI App covering XAML / code-behind, navigation, views and models, etc. https://docs.microsoft.com/en-us/dotnet/maui/tutorials/notes-app/
+5. .NET MAUI ListView does not update even with an ObservableCollection: https://stackoverflow.com/questions/72623945/net-maui-cannot-get-updated-fields-in-an-observable-collection-to-update-in-bou
 
 * Consuming DataSync Service
 1. How to use the Azure Mobile Apps client library for .NET : Consume the data sync service

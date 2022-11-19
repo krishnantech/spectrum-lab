@@ -34,20 +34,6 @@ public partial class AllRoutinesPage : ContentPage
         }
     }
 
-    private void OnAddRoutineInstanceButtonClicked(object sender, EventArgs e)
-    {
-        if (sender is ImageButton)
-        {
-            HorizontalStackLayout row = (((ImageButton)sender).Parent as HorizontalStackLayout);
-            Label idLabel = (row[0] as Label);
-            string routineId = idLabel.Text;
-
-            // Should navigate to "RoutinePage?ItemId=XYZ"
-            //await Shell.Current.GoToAsync($"{nameof(RoutinePage)}?{nameof(RoutinePage.RoutineId)}={routineId}");
-            throw new NotImplementedException();
-        }
-    }
-
     private async void OnEditRoutineButtonClicked(object sender, EventArgs e)
     {
         if(sender is ImageButton)
