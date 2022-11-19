@@ -30,7 +30,7 @@ public partial class RoutinePage : ContentPage
 
         Models.Routine routineModel = new Models.Routine();
         routineModel.Id = id;
-        routineModel.Tasks = new ObservableCollection<string>();
+        routineModel.Tasks = new ObservableCollection<RoutineTask>();
 
         if (File.Exists(filePath))
         {
@@ -82,8 +82,24 @@ public partial class RoutinePage : ContentPage
     {
         if (BindingContext is Models.Routine routine)
         {
-            routine.Tasks.Add(((Entry)sender).Text);
+            RoutineTask newTask = new RoutineTask(((Entry)sender).Text);
+            routine.Tasks.Add(newTask);
             ((Entry)sender).Text = String.Empty;
+        }
+    }
+
+    private void Delete_Clicked(object sender, EventArgs e)
+    {
+        if (BindingContext is Models.Routine routine)
+        {
+            if (sender is ImageButton)
+            {
+                HorizontalStackLayout row = (((ImageButton)sender).Parent as HorizontalStackLayout);
+                Label taskLabel = (row[0] as Label);
+                string taskName = taskLabel.Text;
+
+                routine.Tasks.Remove(routine.Tasks.Single(task => (task.Name == taskName)));
+            }
         }
     }
 }
