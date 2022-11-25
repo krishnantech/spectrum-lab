@@ -29,6 +29,21 @@
           StrokeDashArray="1,1"
           StrokeDashOffset="6" />
 
+        <Label Text="Add a new Task?" TextColor="Blue" FontSize="20" FontAttributes="Bold"/>
+
+        <Entry x:Name="NewRoutineTask"
+           Placeholder="New Task to be tracked as part of this Routine"
+           Completed="OnNewRoutineTaskCompleted" 
+           ClearButtonVisibility="WhileEditing"  />
+
+        <Line X1="0"
+          Y1="0"
+          X2="400"
+          Y2="0"
+          Stroke="DarkBlue"
+          StrokeDashArray="1,1"
+          StrokeDashOffset="6" />
+
         <Label Text="Tasks" TextColor="Blue" FontSize="20" FontAttributes="Bold"/>
 
         <ListView ItemsSource="{Binding Tasks}">
@@ -43,21 +58,6 @@
                 </DataTemplate>
             </ListView.ItemTemplate>
         </ListView>
-
-        <Line X1="0"
-          Y1="0"
-          X2="400"
-          Y2="0"
-          Stroke="DarkBlue"
-          StrokeDashArray="1,1"
-          StrokeDashOffset="6" />
-
-        <Label Text="Add a new Task?" TextColor="Blue" FontSize="20" FontAttributes="Bold"/>
-
-        <Entry x:Name="NewRoutineTask"
-           Placeholder="New Task to be tracked as part of this Routine"
-           Completed="OnNewRoutineTaskCompleted" 
-           ClearButtonVisibility="WhileEditing"  />
 
     </VerticalStackLayout>
 </ContentPage>
