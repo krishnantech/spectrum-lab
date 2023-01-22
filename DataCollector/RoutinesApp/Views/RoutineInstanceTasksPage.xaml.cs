@@ -35,6 +35,12 @@ public partial class RoutineInstanceTasksPage : ContentPage
         ((Models.RoutineInstanceTasks)BindingContext).LoadRoutineInstanceTasks();
     }
 
+    protected override void OnDisappearing()
+    {
+        this.Save();
+        base.OnDisappearing();
+    }
+
     private void tasksCollection_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (e.CurrentSelection.Count != 0)
@@ -47,14 +53,12 @@ public partial class RoutineInstanceTasksPage : ContentPage
         }
     }
 
-    private async void SaveButton_Clicked(object sender, EventArgs e)
+    private void Save()
     {
         if (BindingContext is Models.RoutineInstanceTasks routineInstanceTasks)
         {
             ((Models.RoutineInstanceTasks)BindingContext).SaveRoutineInstanceTasks();
         }
-
-        await Shell.Current.GoToAsync("..");
     }
 
     private async void DeleteButton_Clicked(object sender, EventArgs e)
