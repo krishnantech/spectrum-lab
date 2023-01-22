@@ -53,9 +53,10 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <None Remove="Resources\Images\clock.jpg" />
 	  <None Remove="Resources\Images\edit_icon.png" />
 	  <None Remove="Resources\Images\icon_about.png" />
+        <None Remove="Resources\Images\clock.png" />
+        <None Remove="Resources\Images\graph_icon.png" />
 	</ItemGroup>
 
 	<ItemGroup>
