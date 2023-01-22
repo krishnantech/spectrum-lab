@@ -45,7 +45,7 @@ namespace RoutinesApp.Models
                                         // With the final collection of routines, order them by date
                                         .OrderBy(routineInstance => routineInstance.LastModified);
 
-            // Add each note into the ObservableCollection
+            // Add each routine instance into the ObservableCollection
             foreach (RoutineInstance instance in routineInstances)
                 Instances.Add(instance);
         }

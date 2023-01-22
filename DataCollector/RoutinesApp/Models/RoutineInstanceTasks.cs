@@ -55,7 +55,7 @@ namespace RoutinesApp.Models
                                         // With the final collection of routineTasks, order them by date
                                         .OrderBy(routineInstanceTask => routineInstanceTask.TaskTime);
 
-            // Add each note into the ObservableCollection
+            // Add each routine instance task into the ObservableCollection
             foreach (RoutineInstanceTask routineInstanceTask in routineInstanceTasks)
                 Tasks.Add(routineInstanceTask);
         }
