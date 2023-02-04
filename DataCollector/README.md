@@ -10,7 +10,8 @@ Components and their interactions are at [Components.docx](./Components.docx). T
 [done] * Basic ASP.NET web service with in-memory database integration.
 [done] * Add DataSync support
        * Understand schema evolution (since this will be crucial as project evolves)
-       * Add a Basic .NET MAUI Android App.
+[done] * Add a Basic .NET MAUI Android App.
+       * Dynamic input types (not just yes/no, but time targets, etc.)
        * Unit tests for datasync Service
        * Real database integration with service
        * Prevent over-posting
@@ -41,7 +42,8 @@ Hope to learn about Azure App Services, Azure Web Apps, DataSync services, Alexa
 3. .NET MAUI - https://docs.microsoft.com/en-us/dotnet/maui/what-is-maui
 4. Basic .NET MAUI App covering XAML / code-behind, navigation, views and models, etc. https://docs.microsoft.com/en-us/dotnet/maui/tutorials/notes-app/
 5. .NET MAUI ListView does not update even with an ObservableCollection: https://stackoverflow.com/questions/72623945/net-maui-cannot-get-updated-fields-in-an-observable-collection-to-update-in-bou
-6. Exploration on chart controls in .NET MAUI - https://github.com/dotnet/maui-samples/tree/main/6.0/UserInterface/Views/GraphicsViewDemos - would this work?
+6. Exploration on chart controls in .NET MAUI - syncfusion chart controls: exploring https://help.syncfusion.com/maui/cartesian-charts/line?cs-save-lang=1&cs-lang=xaml
+   - Getting started with Cartesian chart - https://help.syncfusion.com/maui/cartesian-charts/getting-started
 
 * Consuming DataSync Service
 1. How to use the Azure Mobile Apps client library for .NET : Consume the data sync service
