@@ -56,6 +56,10 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <PackageReference Include="Syncfusion.Maui.Charts" Version="20.4.38" />
+	</ItemGroup>
+
+	<ItemGroup>
 	  <Compile Update="Views\RoutineInstancesPage.xaml.cs">
 	    <DependentUpon>RoutineInstancesPage.xaml</DependentUpon>
 	  </Compile>
@@ -65,6 +69,9 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <MauiXaml Update="Views\InsightsPage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
 	  <MauiXaml Update="Views\AboutPage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="RoutinesApp.Views.InsightsPage"
+             Title="SampleChart"
+             xmlns:chart="clr-namespace:Syncfusion.Maui.Charts;assembly=Syncfusion.Maui.Charts"
+             xmlns:model="clr-namespace:RoutinesApp.Models">
+    <ContentPage.BindingContext>
+        <model:TestViewModel></model:TestViewModel>
+    </ContentPage.BindingContext>
+    <chart:SfCartesianChart>
+        <chart:SfCartesianChart.XAxes>
+            <chart:CategoryAxis>
+                <chart:CategoryAxis.Title>
+                    <chart:ChartAxisTitle Text="Name" />
+                </chart:CategoryAxis.Title>
+            </chart:CategoryAxis>
+        </chart:SfCartesianChart.XAxes>
+        <chart:SfCartesianChart.YAxes>
+            <chart:NumericalAxis>
+                <chart:NumericalAxis.Title>
+                    <chart:ChartAxisTitle Text="Height(in cm)" />
+                </chart:NumericalAxis.Title>
+            </chart:NumericalAxis>
+        </chart:SfCartesianChart.YAxes>
+
+        <chart:LineSeries ItemsSource="{Binding Data}" 
+                        XBindingPath="Name" 
+                        YBindingPath="Height" 
+                        />
+
+    </chart:SfCartesianChart>
+</ContentPage>

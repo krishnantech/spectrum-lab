@@ -14,7 +14,7 @@
         
         <ShellContent
             Title="Insights"
-            ContentTemplate="{DataTemplate views:AboutPage}"
+            ContentTemplate="{DataTemplate views:InsightsPage}"
             Icon="graph_icon" />
 
         <ShellContent
