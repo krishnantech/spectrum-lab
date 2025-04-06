@@ -7,8 +7,9 @@
     <!-- Add an item to the toolbar -->
     <ContentPage.ToolbarItems>
         <ToolbarItem Text="Add" Clicked="Add_Clicked" IconImageSource="{FontImage Glyph='+', Color=White, Size=22}" />
+        <ToolbarItem Text="Insights" Clicked="Insights_Clicked" IconImageSource="graph_icon.png" />
     </ContentPage.ToolbarItems>
-
+    
     <!-- Display routines in a list -->
     <CollectionView x:Name="routineInstancesCollection"
                         ItemsSource="{Binding Instances}"

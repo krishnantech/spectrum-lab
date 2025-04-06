@@ -5,29 +5,35 @@
              Title="SampleChart"
              xmlns:chart="clr-namespace:Syncfusion.Maui.Charts;assembly=Syncfusion.Maui.Charts"
              xmlns:model="clr-namespace:RoutinesApp.Models">
-    <ContentPage.BindingContext>
-        <model:TestViewModel></model:TestViewModel>
-    </ContentPage.BindingContext>
-    <chart:SfCartesianChart>
-        <chart:SfCartesianChart.XAxes>
-            <chart:CategoryAxis>
-                <chart:CategoryAxis.Title>
-                    <chart:ChartAxisTitle Text="Name" />
-                </chart:CategoryAxis.Title>
-            </chart:CategoryAxis>
-        </chart:SfCartesianChart.XAxes>
-        <chart:SfCartesianChart.YAxes>
-            <chart:NumericalAxis>
-                <chart:NumericalAxis.Title>
-                    <chart:ChartAxisTitle Text="Height(in cm)" />
-                </chart:NumericalAxis.Title>
-            </chart:NumericalAxis>
-        </chart:SfCartesianChart.YAxes>
-
-        <chart:LineSeries ItemsSource="{Binding Data}" 
-                        XBindingPath="Name" 
-                        YBindingPath="Height" 
-                        />
-
-    </chart:SfCartesianChart>
+    <VerticalStackLayout Spacing="10" Margin="20">
+        <Label Text="Success Rates Over Time" FontSize="24" HorizontalOptions="Center" />
+        <chart:SfCartesianChart>
+            <chart:SfCartesianChart.XAxes>
+                <chart:DateTimeAxis>
+                    <chart:DateTimeAxis.Title>
+                        <chart:ChartAxisTitle Text="Date" />
+                    </chart:DateTimeAxis.Title>
+                    <chart:DateTimeAxis.LabelStyle>
+                        <chart:ChartAxisLabelStyle LabelFormat="MM/dd/yyyy" />
+                    </chart:DateTimeAxis.LabelStyle>
+                </chart:DateTimeAxis>
+            </chart:SfCartesianChart.XAxes>
+            <chart:SfCartesianChart.YAxes>
+                <chart:NumericalAxis>
+                    <chart:NumericalAxis.Title>
+                        <chart:ChartAxisTitle Text="Success Rate (%)" />
+                    </chart:NumericalAxis.Title>
+                </chart:NumericalAxis>
+            </chart:SfCartesianChart.YAxes>
+            <chart:LineSeries ItemsSource="{Binding}" 
+                           XBindingPath="Date" 
+                           YBindingPath="SuccessRatePercentage" 
+                           Label="Success Rate"
+                           ShowDataLabels="True">
+                <chart:LineSeries.DataLabelSettings>
+                    <chart:CartesianDataLabelSettings />
+                </chart:LineSeries.DataLabelSettings>
+            </chart:LineSeries>
+        </chart:SfCartesianChart>
+    </VerticalStackLayout>
 </ContentPage>
