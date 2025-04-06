@@ -60,7 +60,7 @@ public partial class RoutineInstancesPage : ContentPage
         foreach (RoutineInstance routineInstance in routineInstances)
         {
             Collection<RoutineInstanceTask> routineInstanceTasks = Models.RoutineInstanceTasks.LoadRoutineInstanceTasks(routineInstance.RoutineId, routineInstance.Id);
-            routineInstanceTaskDetails.Add(routineInstance.Id, routineInstanceTasks);
+            routineInstanceTaskDetails[routineInstance.Id] = (routineInstanceTasks);
         }
 
         // Calculate success rates over time
@@ -69,7 +69,11 @@ public partial class RoutineInstancesPage : ContentPage
             .Select(g => new SuccessRate
             {
                 Date = g.Key,
-                SuccessRatePercentage = g.Average(ri => routineInstanceTaskDetails[ri.Id].Count(t => t.TaskResult == Result.Success) / (double)routineInstanceTaskDetails[ri.Id].Count)
+                SuccessRatePercentage = g.Average(ri =>
+                    {
+                        var taskCount = routineInstanceTaskDetails[ri.Id].Count;
+                        return taskCount == 0 ? 0 : ((routineInstanceTaskDetails[ri.Id].Count(t => t.TaskResult == Result.Success) / (double)taskCount) * 100);
+                    })
             })
             .ToList();
 
