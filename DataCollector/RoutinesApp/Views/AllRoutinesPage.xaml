@@ -23,15 +23,20 @@
         <!-- Define the appearance of each item in the list -->
         <CollectionView.ItemTemplate>
             <DataTemplate>
-                <HorizontalStackLayout>
-                    <Label Text="{Binding Id}" FontSize="22" WidthRequest="100" HorizontalTextAlignment="Start" IsVisible="false"/>
-                    <Label Text="{Binding Name}" FontSize="22" WidthRequest="100" HorizontalTextAlignment="Start"/>
-                    <ImageButton Source="edit_icon.png"
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="0" /> <!-- Hidden column -->
+                        <ColumnDefinition Width="*" /> <!-- Dynamic width column -->
+                        <ColumnDefinition Width="20" /> 
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Column="0" Text="{Binding Id}" FontSize="22" HorizontalTextAlignment="Start" IsVisible="false"/>
+                    <Label Grid.Column="1" Text="{Binding Name}" FontSize="22" HorizontalTextAlignment="Start" VerticalTextAlignment="Center"/>
+                    <ImageButton Grid.Column="2" Source="edit_icon.png"
                         WidthRequest="50" MaximumHeightRequest="20"
                         Clicked="OnEditRoutineButtonClicked"
-                        HorizontalOptions="Start"
-                        VerticalOptions="Center" />
-                </HorizontalStackLayout>
+                        HorizontalOptions="End"
+                        VerticalOptions="Center" /> 
+                </Grid>               
             </DataTemplate>
         </CollectionView.ItemTemplate>
     </CollectionView>
