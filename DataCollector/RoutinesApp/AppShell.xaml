@@ -11,11 +11,6 @@
             Title="Routines"
             ContentTemplate="{DataTemplate views:AllRoutinesPage}"
             Icon="clock" />
-        
-        <ShellContent
-            Title="Insights"
-            ContentTemplate="{DataTemplate views:InsightsPage}"
-            Icon="graph_icon" />
 
         <ShellContent
             Title="About"

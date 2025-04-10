@@ -12,6 +12,7 @@ Components and their interactions are at [Components.docx](./Components.docx). T
        * Understand schema evolution (since this will be crucial as project evolves)
 [done] * Add a Basic .NET MAUI Android App.
        * Dynamic input types (not just yes/no, but time targets, etc.)
+[done] * Insights (Graphs for success rates)
        * Unit tests for datasync Service
        * Real database integration with service
        * Prevent over-posting
