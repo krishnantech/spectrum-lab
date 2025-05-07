@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="RoutinesApp.Views.RoutineInstanceTasksPage"
              Title="{Binding RoutineName}">
+    
     <VerticalStackLayout Spacing="10" Margin="5">
         <!-- Display routines in a list -->
         <CollectionView x:Name="routineTasksCollection"

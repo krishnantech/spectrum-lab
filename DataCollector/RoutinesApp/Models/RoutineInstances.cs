@@ -50,13 +50,6 @@ namespace RoutinesApp.Models
                 Instances.Add(instance);
         }
 
-        public static string GetFilePath(string routineId, string routineInstanceId)
-        {
-            string appDataPath = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            string routineInstancePath = Path.Combine(appDataPath, routineId, $"{routineInstanceId}.routineInstance.txt");
-            return routineInstancePath;
-        }
-
         private RoutineInstance GetRoutineInstance(string filename)
         {
             object deserialized = JsonSerializer.Deserialize(File.ReadAllText(filename), typeof(RoutineInstance));
@@ -72,16 +65,25 @@ namespace RoutinesApp.Models
             }
         }
 
-        private static string SerializeRoutineInstance(RoutineInstance instance)
-        {
-            return JsonSerializer.Serialize(instance);
-        }
-
         internal void SaveRoutineInstance(RoutineInstance routineInstance)
         {
             string routineInstanceFilePath = RoutineInstances.GetFilePath(this.RoutineId, routineInstance.Id);
             string serialized = RoutineInstances.SerializeRoutineInstance(routineInstance);
             File.WriteAllText(routineInstanceFilePath, serialized);
         }
+
+        public static string GetFilePath(string routineId, string routineInstanceId)
+        {
+            string appDataPath = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            string routineInstancePath = Path.Combine(appDataPath, routineId, $"{routineInstanceId}.routineInstance.txt");
+            return routineInstancePath;
+        }
+
+        private static string SerializeRoutineInstance(RoutineInstance instance)
+        {
+            return JsonSerializer.Serialize(instance);
+        }
+
+
     }
 }

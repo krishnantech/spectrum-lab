@@ -1,4 +1,5 @@
-﻿namespace RoutinesApp.Models;
+﻿using Microsoft.Maui.ApplicationModel;
+namespace RoutinesApp.Models;
 
 internal class About
 {

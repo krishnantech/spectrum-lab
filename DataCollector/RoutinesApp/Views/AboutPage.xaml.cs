@@ -1,3 +1,4 @@
+using Microsoft.Maui.ApplicationModel;
 namespace RoutinesApp.Views;
 
 public partial class AboutPage : ContentPage
