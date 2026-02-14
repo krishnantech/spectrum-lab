@@ -11,6 +11,7 @@ class LocalWebNotifier(Notifier):
         self.port = port
         self.app = Flask(__name__)
         self.latest_update: StatusUpdate | None = None
+        self.all_updates: list[StatusUpdate] = []
 
         self._configure_routes()
 
@@ -23,56 +24,55 @@ class LocalWebNotifier(Notifier):
 
             u = self.latest_update
 
-            # Render JSON status block
-            json_block = f"""
-            <pre>
-                {{
-                "timestamp": "{u.timestamp.isoformat()}",
-                "avg_motion": {u.avg_motion:.2f},
-                "quiet_minutes": {u.quiet_minutes},
-                "sleep_detected": {str(u.sleep_detected).lower()}
-                }}
-            </pre>
-            """
+            # Render latest status as HTML
+            latest_status_html = self._status_update_to_html(u)
+
+            # Render event changes
+            event_changes_html = ""
+            for update in self.all_updates:
+                if update.state_changed:
+                    event_changes_html += self._status_update_to_html(update)
+
+            # All updates
+            all_updates_html = ""
+            for update in self.all_updates:
+                all_updates_html += self._status_update_to_html(update)
 
             # Render all frames
             images_html = ""
 
             if u.frames:
-                for frame in u.frames:
+                for frame, timestamp in u.frames:
                     img_b64 = self._frame_to_base64(frame)
                     images_html += f'''
                         <div style="display:inline-block;margin:10px;">
                             <img src="data:image/jpeg;base64,{img_b64}" width="320">
+                            <!-- Add timestamp -->
+                            <p style="text-align:center;">{timestamp.strftime("%H:%M:%S")}</p>
                         </div>
                     '''
 
             return f"""
             <html>
             <head>
-                <meta http-equiv="refresh" content="10">
             </head>
             <body>
                 <h1>Sleep Monitor</h1>
-                {json_block}
+                <h2>Current Status</h2>
+                {latest_status_html}
                 <h2>Recent Frames</h2>
                 {images_html}
+                <h2>Event Changes</h2>
+                {event_changes_html}
+                <h2>All Updates</h2>
+                {all_updates_html}
             </body>
             </html>
             """
 
-        @self.app.route("/json")
-        def json_status():
-            if not self.latest_update:
-                return jsonify({"status": "no data"})
-
-            u = self.latest_update
-            return jsonify({
-                "timestamp": u.timestamp.isoformat(),
-                "avg_motion": u.avg_motion,
-                "quiet_minutes": u.quiet_minutes,
-                "sleep_detected": u.sleep_detected
-            })
+    # helper to emit html for a single StatusUpdate
+    def _status_update_to_html(self, update: StatusUpdate):
+        return f"<p>timestamp: {update.timestamp.isoformat()}, avg_motion: {update.avg_motion:.2f}, quiet_minutes: {update.quiet_minutes}, sleep_detected: {str(update.sleep_detected).lower()}</p>"
 
     def _frame_to_base64(self, frame):
         _, buffer = cv2.imencode(".jpg", frame)
@@ -89,5 +89,7 @@ class LocalWebNotifier(Notifier):
             daemon=True
         ).start()
 
-    def publish(self, update: StatusUpdate):
-        self.latest_update = update
+    def publish(self, latestUpdate: StatusUpdate, allUpdates: list[StatusUpdate] | None = None):
+        self.latest_update = latestUpdate
+        if allUpdates is not None:
+            self.all_updates.extend(allUpdates)

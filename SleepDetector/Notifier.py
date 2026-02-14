@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from StatusUpdate import StatusUpdate
 
 class Notifier(ABC):
     """
@@ -12,6 +13,6 @@ class Notifier(ABC):
         pass
 
     @abstractmethod
-    def publish(self, update: StatusUpdate):
+    def publish(self, latestUpdate: StatusUpdate, allUpdates: list[StatusUpdate] | None = None):
         """Receive a new status update."""
         pass

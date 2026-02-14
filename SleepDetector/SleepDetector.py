@@ -3,6 +3,7 @@ import numpy as np
 import time
 from collections import deque
 from datetime import datetime
+from pympler import asizeof
 from LocalWebNotifier import LocalWebNotifier
 from StatusUpdate import StatusUpdate
 
@@ -53,12 +54,15 @@ while True:
 
     gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
     diff = cv2.absdiff(prev_gray, gray)
-    motion = np.mean(diff)
+    motion = float(np.mean(diff))
 
     prev_gray = gray
     minute_motion += motion
     frame_count += 1
 
+    sleep_detected = False
+    prev_sleep_detected = sleep_detected
+    all_updates = []
     # Check if a minute has passed
     if time.time() - minute_start >= 60:
         avg_motion = minute_motion / max(frame_count, 1)
@@ -70,9 +74,17 @@ while True:
         status = "QUIET" if is_quiet else "MOVING"
 
         print(f"[{timestamp}] avg_motion={avg_motion} → {status}")
-        frame_buffer.append(frame)
+        frame_buffer.append((frame, datetime.now()))
     
         sleep_detected = (len(quiet_minutes) == MINUTES_WINDOW and all(quiet_minutes))
+
+        # detect how many consecutive recent minutes in the last window are quiet
+        last_consecutive_quiet_minutes = 0
+        for quiet in reversed(quiet_minutes):
+            if quiet:
+                last_consecutive_quiet_minutes += 1
+            else:
+                break
 
         if sleep_detected:
             print(f"\n>>> SLEEP DETECTED at ~{timestamp}\n")
@@ -80,12 +92,18 @@ while True:
         update = StatusUpdate(
             timestamp=datetime.now(),
             avg_motion=avg_motion,
-            quiet_minutes=quiet_minutes,
+            quiet_minutes=last_consecutive_quiet_minutes,
             sleep_detected=sleep_detected,
-            frames=list(frame_buffer)  # e.g., your deque converted to list
+            state_changed=(sleep_detected != prev_sleep_detected),
+            frames=list(frame_buffer)
         )
 
-        notifier.publish(update)
+        all_updates.append(update)
+
+        print(f"[{timestamp}] sizeof(all_updates)={asizeof.asizeof(all_updates)/1024:.2f} KB")
+
+        notifier.publish(update, all_updates)
+        prev_sleep_detected = sleep_detected
 
         # Reset minute counters
         minute_motion = 0

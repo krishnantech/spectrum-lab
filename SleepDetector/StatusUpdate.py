@@ -9,4 +9,5 @@ class StatusUpdate:
     avg_motion: float
     quiet_minutes: int
     sleep_detected: bool
-    frames: List[np.ndarray] | None = None  # list of frames instead of single frame
+    state_changed: bool
+    frames: List[tuple[np.ndarray, datetime]] | None = None  # list of recent frames with their timestamps
