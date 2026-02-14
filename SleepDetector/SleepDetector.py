@@ -3,6 +3,8 @@ import numpy as np
 import time
 from collections import deque
 from datetime import datetime
+from LocalWebNotifier import LocalWebNotifier
+from StatusUpdate import StatusUpdate
 
 # -----------------------
 # Configuration
@@ -11,6 +13,7 @@ CAMERA_INDEX = 0          # USB webcam
 FRAME_INTERVAL = 1.0      # seconds between samples
 MINUTES_WINDOW = 5        # consecutive quiet minutes = sleep
 MOTION_THRESHOLD = 0.90   # tune this
+MAX_FRAME_BUFFER = 5      # how many recent frames to keep for output logging
 
 # -----------------------
 # Setup
@@ -28,11 +31,15 @@ print("Converting to grayscale..")
 prev_gray = cv2.cvtColor(prev, cv2.COLOR_BGR2GRAY)
 
 quiet_minutes = deque(maxlen=MINUTES_WINDOW)
+frame_buffer = deque(maxlen=MAX_FRAME_BUFFER)  # store last MAX_FRAME_BUFFER frames for web display
 minute_motion = 0
 frame_count = 0
 minute_start = time.time()
 
 print("Starting sleep detection...\n")
+
+notifier = LocalWebNotifier()
+notifier.start()
 
 # -----------------------
 # Main loop
@@ -63,9 +70,22 @@ while True:
         status = "QUIET" if is_quiet else "MOVING"
 
         print(f"[{timestamp}] avg_motion={avg_motion} → {status}")
+        frame_buffer.append(frame)
+    
+        sleep_detected = (len(quiet_minutes) == MINUTES_WINDOW and all(quiet_minutes))
 
-        if len(quiet_minutes) == MINUTES_WINDOW and all(quiet_minutes):
+        if sleep_detected:
             print(f"\n>>> SLEEP DETECTED at ~{timestamp}\n")
+
+        update = StatusUpdate(
+            timestamp=datetime.now(),
+            avg_motion=avg_motion,
+            quiet_minutes=quiet_minutes,
+            sleep_detected=sleep_detected,
+            frames=list(frame_buffer)  # e.g., your deque converted to list
+        )
+
+        notifier.publish(update)
 
         # Reset minute counters
         minute_motion = 0
