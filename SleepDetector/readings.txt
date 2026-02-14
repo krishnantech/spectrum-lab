@@ -1,0 +1,2 @@
+Still, living room at night with dimmed lights: 0.80 mean diff
+Still room with sleeping kid and lights on and with laptop facing wall and screen on: 0.87 mean diff
