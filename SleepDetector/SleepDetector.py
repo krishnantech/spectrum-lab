@@ -94,15 +94,14 @@ while True:
             avg_motion=avg_motion,
             quiet_minutes=last_consecutive_quiet_minutes,
             sleep_detected=sleep_detected,
-            state_changed=(sleep_detected != prev_sleep_detected),
-            frames=list(frame_buffer)
+            state_changed=(sleep_detected != prev_sleep_detected)
         )
 
         all_updates.append(update)
 
         print(f"[{timestamp}] sizeof(all_updates)={asizeof.asizeof(all_updates)/1024:.2f} KB")
 
-        notifier.publish(update, all_updates)
+        notifier.publish(update, all_updates, frames=list(frame_buffer))
         prev_sleep_detected = sleep_detected
 
         # Reset minute counters

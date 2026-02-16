@@ -12,6 +12,7 @@ class LocalWebNotifier(Notifier):
         self.app = Flask(__name__)
         self.latest_update: StatusUpdate | None = None
         self.all_updates: list[StatusUpdate] = []
+        self.latest_frames: list[tuple] = []  # list of (frame, timestamp) tuples
 
         self._configure_routes()
 
@@ -41,8 +42,8 @@ class LocalWebNotifier(Notifier):
             # Render all frames
             images_html = ""
 
-            if u.frames:
-                for frame, timestamp in u.frames:
+            if self.latest_frames:
+                for frame, timestamp in self.latest_frames:
                     img_b64 = self._frame_to_base64(frame)
                     images_html += f'''
                         <div style="display:inline-block;margin:10px;">
@@ -89,7 +90,9 @@ class LocalWebNotifier(Notifier):
             daemon=True
         ).start()
 
-    def publish(self, latestUpdate: StatusUpdate, allUpdates: list[StatusUpdate] | None = None):
+    def publish(self, latestUpdate: StatusUpdate, allUpdates: list[StatusUpdate] | None = None, frames: list[tuple] | None = None):
         self.latest_update = latestUpdate
         if allUpdates is not None:
             self.all_updates.extend(allUpdates)
+        if frames is not None:
+            self.latest_frames = frames

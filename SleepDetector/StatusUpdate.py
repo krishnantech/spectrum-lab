@@ -10,4 +10,3 @@ class StatusUpdate:
     quiet_minutes: int
     sleep_detected: bool
     state_changed: bool
-    frames: List[tuple[np.ndarray, datetime]] | None = None  # list of recent frames with their timestamps
