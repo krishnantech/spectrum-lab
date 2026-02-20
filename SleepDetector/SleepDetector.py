@@ -46,6 +46,7 @@ notifier.start()
 # -----------------------
 # Main loop
 # -----------------------
+sleep_detected = False
 while True:
     time.sleep(FRAME_INTERVAL)
 
@@ -62,8 +63,8 @@ while True:
     minute_motion += motion
     frame_count += 1
 
-    sleep_detected = False
     prev_sleep_detected = sleep_detected
+
     all_updates = []
     # Check if a minute has passed
     if time.time() - minute_start >= 60:
@@ -100,8 +101,6 @@ while True:
         )
 
         all_updates.append(update)
-
-        print(f"[{timestamp}] sizeof(all_updates)={asizeof.asizeof(all_updates)/1024:.2f} KB")
 
         notifier.publish(update, all_updates, frames=list(frame_buffer))
         prev_sleep_detected = sleep_detected
