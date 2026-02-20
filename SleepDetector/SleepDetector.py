@@ -10,7 +10,7 @@ from StatusUpdate import StatusUpdate
 # -----------------------
 # Configuration
 # -----------------------
-CAMERA_INDEX = 0          # USB webcam
+CAMERA_INDEX = 1          # USB webcam
 FRAME_INTERVAL = 1.0      # seconds between samples
 MINUTES_WINDOW = 5        # consecutive quiet minutes = sleep
 MOTION_THRESHOLD = 0.90   # tune this
@@ -30,6 +30,7 @@ ret, prev = cap.read()
 
 print("Converting to grayscale..")
 prev_gray = cv2.cvtColor(prev, cv2.COLOR_BGR2GRAY)
+prev_small_gray = cv2.resize(prev_gray, (320, 240), interpolation=cv2.INTER_AREA)
 
 quiet_minutes = deque(maxlen=MINUTES_WINDOW)
 frame_buffer = deque(maxlen=MAX_FRAME_BUFFER)  # store last MAX_FRAME_BUFFER frames for web display
@@ -53,10 +54,11 @@ while True:
         continue
 
     gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-    diff = cv2.absdiff(prev_gray, gray)
+    small_gray = cv2.resize(gray, (320, 240), interpolation=cv2.INTER_AREA)
+    diff = cv2.absdiff(prev_small_gray, small_gray)
     motion = float(np.mean(diff))
 
-    prev_gray = gray
+    prev_small_gray = small_gray
     minute_motion += motion
     frame_count += 1
 
@@ -108,3 +110,15 @@ while True:
         minute_motion = 0
         frame_count = 0
         minute_start = time.time()
+
+def preprocess_frame(frame):
+    # Convert to grayscale
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+
+    # Blur to suppress sensor noise
+    gray = cv2.GaussianBlur(gray, (5, 5), 0)
+
+    # Downscale
+    small = cv2.resize(gray, (320, 240))
+
+    return small
