@@ -10,7 +10,7 @@ from StatusUpdate import StatusUpdate
 # -----------------------
 # Configuration
 # -----------------------
-CAMERA_INDEX = 1          # USB webcam
+CAMERA_INDEX = 1          # USB webcam -- Change this for switching between Internal and USB camera
 FRAME_INTERVAL = 1.0      # seconds between samples
 MINUTES_WINDOW = 5        # consecutive quiet minutes = sleep
 MOTION_THRESHOLD = 0.90   # tune this
