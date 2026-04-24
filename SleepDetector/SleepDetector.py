@@ -15,6 +15,7 @@ FRAME_INTERVAL = 1.0      # seconds between samples
 MINUTES_WINDOW = 5        # consecutive quiet minutes = sleep
 MOTION_THRESHOLD = 0.90   # tune this
 MAX_FRAME_BUFFER = 5      # how many recent frames to keep for output logging
+MAX_EVENT_UPDATES = 1000  # how many raw event updates to keep for output logging
 
 # -----------------------
 # Setup
@@ -34,6 +35,7 @@ prev_small_gray = cv2.resize(prev_gray, (320, 240), interpolation=cv2.INTER_AREA
 
 quiet_minutes = deque(maxlen=MINUTES_WINDOW)
 frame_buffer = deque(maxlen=MAX_FRAME_BUFFER)  # store last MAX_FRAME_BUFFER frames for web display
+all_updates = deque(maxlen=MAX_EVENT_UPDATES)  # store last MAX_EVENT_UPDATES status updates for web display
 minute_motion = 0
 frame_count = 0
 minute_start = time.time()
@@ -65,7 +67,6 @@ while True:
 
     prev_sleep_detected = sleep_detected
 
-    all_updates = []
     # Check if a minute has passed
     if time.time() - minute_start >= 60:
         avg_motion = minute_motion / max(frame_count, 1)
@@ -102,7 +103,7 @@ while True:
 
         all_updates.append(update)
 
-        notifier.publish(update, all_updates, frames=list(frame_buffer))
+        notifier.publish(update, allUpdates=list(all_updates), frames=list(frame_buffer))
         prev_sleep_detected = sleep_detected
 
         # Reset minute counters
