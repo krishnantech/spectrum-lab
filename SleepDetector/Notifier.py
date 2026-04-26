@@ -13,6 +13,6 @@ class Notifier(ABC):
         pass
 
     @abstractmethod
-    def publish(self, latestUpdate: StatusUpdate, allUpdates: list[StatusUpdate] | None = None, frames: list[tuple] | None = None):
+    def publish(self, latestUpdate: StatusUpdate, allUpdates: list[StatusUpdate], frames: list[tuple] | None = None):
         """Receive a new status update."""
         pass

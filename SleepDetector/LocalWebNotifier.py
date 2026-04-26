@@ -91,9 +91,8 @@ class LocalWebNotifier(Notifier):
             daemon=True
         ).start()
 
-    def publish(self, latestUpdate: StatusUpdate, allUpdates: list[StatusUpdate] | None = None, frames: list[tuple] | None = None):
+    def publish(self, latestUpdate: StatusUpdate, allUpdates: list[StatusUpdate], frames: list[tuple] | None = None):
         self.latest_update = latestUpdate
-        if allUpdates is not None:
-            self.all_updates.extend(allUpdates)
+        self.all_updates = allUpdates;
         if frames is not None:
             self.latest_frames = frames
