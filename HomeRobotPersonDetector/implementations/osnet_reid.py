@@ -132,14 +132,14 @@ class OSNetReIDModel(ReIDModel):
 
     # ── Internal helpers ──────────────────────────────────────────────────────
 
-    @torch.no_grad()
     def _embed(self, frame: np.ndarray, track: Track) -> np.ndarray:
         """Extract a unit-normalised embedding for a single track crop."""
         import torch
 
         crop = _crop_and_resize(frame, track)
         tensor = _preprocess(crop).to(self._device)
-        features = self._model(tensor)                      # (1, 512)
+        with torch.no_grad():
+            features = self._model(tensor)                  # (1, 512)
         vec = features.squeeze().cpu().numpy().astype(np.float32)
         norm = np.linalg.norm(vec)
         return vec / norm if norm > 1e-6 else vec
