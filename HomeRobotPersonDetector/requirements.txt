@@ -1,0 +1,9 @@
+numpy
+opencv-python
+ultralytics
+torchreid
+
+# On Raspberry Pi, install torch separately before the above:
+# pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+# torch==2.11.0 and torchvision==0.26.0 — PyPI may not have ARM64 wheels for these exact versions. 
+# If pip install -r requirements.txt fails on the Pi for torch, install it separately first using the PyTorch ARM index:
