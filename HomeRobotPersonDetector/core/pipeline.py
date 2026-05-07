@@ -24,6 +24,13 @@ Similarity cache:
     the most recent valid score is always used for target selection,
     rather than a stale 0.0 causing a spurious target-lost event.
 
+LostContext:
+    When the target transitions from visible to lost, the pipeline captures
+    the target's last known horizontal position in the frame and passes it
+    to the recovery state machine as a LostContext. This allows SEARCH_SPIN
+    to rotate toward the correct side and SEARCH_ADVANCE to steer toward
+    the direction the target was heading, rather than driving blind.
+
 Auto-enrollment:
     If no target is enrolled and exactly one person is detected, the
     pipeline auto-enrolls them. In production the caregiver triggers
@@ -41,7 +48,7 @@ from interfaces import (
     MotorController, BeaconReader,
 )
 from models import Track, MotorCommand
-from core.recovery import RecoveryStateMachine, RecoveryState
+from core.recovery import RecoveryStateMachine, RecoveryState, LostContext
 
 
 @dataclass
@@ -58,6 +65,7 @@ class PipelineConfig:
 
     # Proportional gain for the tracking PID (angular)
     kp_angular: float = 0.5
+
     # Proportional gain for forward speed (slow down when turning hard)
     kp_linear: float = 0.2
 
@@ -83,13 +91,17 @@ class TrackingPipeline:
         self._cfg        = config or PipelineConfig()
         self._recovery   = RecoveryStateMachine()
 
-        self._cycle         = 0
-        self._cycles_lost   = 0
+        self._cycle       = 0
+        self._cycles_lost = 0
         self._target_id: Optional[int] = None
 
         # Similarity cache: track_id -> last non-zero similarity score.
         # Prevents stale 0.0 from Re-ID throttling causing false lost events.
         self._similarity_cache: dict[int, float] = {}
+
+        # Last known horizontal error of the target, updated every cycle
+        # the target is visible. Captured into LostContext at moment of loss.
+        self._last_horizontal_error: float = 0.0
 
     # ── Public API ────────────────────────────────────────────────────────────
 
@@ -103,6 +115,7 @@ class TrackingPipeline:
         self._target_id = track.track_id
         self._recovery.reset()
         self._similarity_cache.clear()
+        self._last_horizontal_error = 0.0
         print(f"[PIPELINE] Target enrolled — track_id={track.track_id}")
 
     def run(self) -> None:
@@ -174,7 +187,13 @@ class TrackingPipeline:
         # ── 6. Select target track ────────────────────────────────────────────
         target = self._select_target(tracks)
 
-        # ── 7. Update recovery state machine ──────────────────────────────────
+        # ── 7. Update last known horizontal error ─────────────────────────────
+        # Keep this fresh every cycle the target is visible so that at the
+        # exact moment of loss we have the most recent positional snapshot.
+        if target is not None:
+            self._last_horizontal_error = self._horizontal_error(target, frame)
+
+        # ── 8. Update recovery state machine ──────────────────────────────────
         beacon_reading = self._beacon.read()
 
         if target is not None:
@@ -183,11 +202,15 @@ class TrackingPipeline:
         else:
             self._cycles_lost += 1
             if self._cycles_lost == self._cfg.lost_grace_cycles:
-                self._recovery.notify_target_lost()
+                # Capture context at the exact moment grace period expires
+                ctx = LostContext(
+                    horizontal_error=self._last_horizontal_error,
+                )
+                self._recovery.notify_target_lost(ctx)
 
         recovery_output = self._recovery.update(beacon_reading)
 
-        # ── 8. Send motor command ─────────────────────────────────────────────
+        # ── 9. Send motor command ─────────────────────────────────────────────
         if not self._controller.is_override_active:
             if self._recovery.state == RecoveryState.TRACKING and target is not None:
                 cmd = self._tracking_command(target, frame)
@@ -195,22 +218,23 @@ class TrackingPipeline:
                 cmd = recovery_output.command
             self._controller.send(cmd)
 
-        # ── 9. Alerts ─────────────────────────────────────────────────────────
+        # ── 10. Alerts ────────────────────────────────────────────────────────
         if recovery_output.alert_caregiver:
             self._on_alert(recovery_output.message)
 
-        # ── 10. Logging ───────────────────────────────────────────────────────
+        # ── 11. Status dict ───────────────────────────────────────────────────
         status = {
-            "cycle":          self._cycle,
-            "detections":     len(detections),
-            "tracks":         len(tracks),
-            "target_found":   target is not None,
-            "target_id":      target.track_id if target is not None else None,
-            "target_sim":     self._similarity_cache.get(
-                                  target.track_id, 0.0
-                              ) if target is not None else 0.0,
-            "recovery_state": self._recovery.state.name,
-            "cycles_lost":    self._cycles_lost,
+            "cycle":            self._cycle,
+            "detections":       len(detections),
+            "tracks":           len(tracks),
+            "target_found":     target is not None,
+            "target_id":        target.track_id if target is not None else None,
+            "target_sim":       self._similarity_cache.get(
+                                    target.track_id, 0.0
+                                ) if target is not None else 0.0,
+            "last_h_error":     self._last_horizontal_error,
+            "recovery_state":   self._recovery.state.name,
+            "cycles_lost":      self._cycles_lost,
         }
 
         n = self._cfg.log_every_n_cycles
@@ -230,7 +254,7 @@ class TrackingPipeline:
             return None
 
         best_track: Optional[Track] = None
-        best_sim = self._reid.similarity_threshold  # minimum to qualify
+        best_sim = self._reid.similarity_threshold
 
         for track in tracks:
             sim = self._similarity_cache.get(track.track_id, 0.0)
@@ -240,20 +264,22 @@ class TrackingPipeline:
 
         return best_track
 
+    def _horizontal_error(self, target: Track, frame: np.ndarray) -> float:
+        """
+        Normalised horizontal offset of target centre from frame centre.
+            -1.0 = target at far left edge
+             0.0 = target centred
+            +1.0 = target at far right edge
+        """
+        frame_cx = frame.shape[1] / 2.0
+        return (target.box.cx - frame_cx) / frame_cx
+
     def _tracking_command(self, target: Track, frame: np.ndarray) -> MotorCommand:
         """
         Proportional controller: steer to keep the target centred horizontally.
-        Replace with a PID controller when real motors are attached and you
-        can measure actual angular velocity for the derivative term.
-
-        error is normalised to [-1.0, +1.0]:
-            -1.0 = target is at the far left edge
-            +1.0 = target is at the far right edge
-             0.0 = target is centred
+        Replace with a PID controller when real motors are attached.
         """
-        frame_cx = frame.shape[1] / 2.0
-        error    = (target.box.cx - frame_cx) / frame_cx
-
+        error   = self._horizontal_error(target, frame)
         angular = -self._cfg.kp_angular * error
         linear  =  self._cfg.kp_linear  * (1.0 - abs(error))
 
@@ -264,19 +290,21 @@ class TrackingPipeline:
 
     def _on_alert(self, message: str) -> None:
         """
-        Called when the recovery state machine wants to notify the caregiver.
-        Override or replace with a push notification callback in production.
+        Called when the recovery state machine requests a caregiver alert.
+        Replace with a push notification callback in production.
         """
         print(f"[ALERT] {message}")
 
     def _log(self, status: dict, recovery_msg: str) -> None:
         found = "✓" if status["target_found"] else "✗"
-        sim   = f"{status['target_sim']:.2f}" if status["target_found"] else " —  "
+        sim   = f"{status['target_sim']:.2f}" if status["target_found"] else " — "
+        herr  = f"{status['last_h_error']:+.2f}"
         print(
             f"[{status['cycle']:>6}]  "
             f"det={status['detections']}  "
             f"trk={status['tracks']}  "
             f"target={found} sim={sim}  "
+            f"herr={herr}  "
             f"state={status['recovery_state']:<14}"
             + (f"  {recovery_msg}" if recovery_msg else "")
         )
