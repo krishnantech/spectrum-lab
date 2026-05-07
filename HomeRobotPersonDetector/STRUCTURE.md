@@ -19,7 +19,9 @@ childguard/
 │   ├── osnet_reid.py         # OSNetReID(ReIDModel)
 │   ├── print_controller.py   # PrintController(MotorController) — logs only
 │   ├── mock_beacon.py        # MockBeaconReader(BeaconReader)
-│   └── mock_detector.py      # MockDetector(Detector) — synthetic boxes
+│   ├── mock_detector.py      # MockDetector(Detector) — synthetic boxes
+|   ├── mock_tracker.py       # MockTracker - synthetic tracks
+|   └── mock_reid.py          # MockReId
 │
 ├── core/
 │   ├── __init__.py
