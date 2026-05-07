@@ -1,57 +1,60 @@
 """
-main.py — Pip (ChildGuard Rover) entry point.
+main.py — Pip entry point.
 
 Wires together all implementations and starts the tracking pipeline.
 
 Default stack (zero dependencies beyond opencv-python + numpy):
-    ImageSource:    MockDetector (synthetic frames)
-    Detector:       MockDetector
-    Tracker:        MockTracker  (IoU-based, no install needed)
-    ReID:           MockReIDModel (synthetic embeddings, no install needed)
-    Controller:     PrintController (logs motor commands to stdout)
-    Beacon:         MockBeaconReader (synthetic RSSI)
+    Source:     SyntheticSource (blank frames, pairs with MockDetector)
+    Detector:   MockDetector    (synthetic sine-wave detections)
+    Tracker:    MockTracker     (IoU-based, no install needed)
+    Re-ID:      MockReIDModel   (synthetic embeddings, no install needed)
+    Controller: PrintController (logs motor commands to stdout)
+    Beacon:     MockBeaconReader (synthetic RSSI)
 
-Upgrade path (swap in real implementations as you install packages):
-    --tracker bytetrack   requires: pip install ultralytics
-    --reid    osnet       requires: pip install torchreid
-    --source  webcam      requires: USB camera connected
-    --source  file        requires: --video <path>
+Upgrade path — swap in real implementations as packages are installed:
+
+    --detector yolo       requires: pip install ultralytics
+    --tracker  bytetrack  requires: pip install ultralytics
+    --reid     osnet      requires: pip install torchreid
+    --source   webcam     requires: USB camera connected
+    --source   file       requires: --video <path>
 
 Usage examples:
 
-    # Basic mock run — watch motor commands and state transitions
+    # Basic mock run — synthetic detections, watch motor commands + states
     python main.py
 
     # Target disappears after 10s — watch recovery states
     python main.py --disappear 10
 
-    # Two people — tests Re-ID discrimination
+    # Two synthetic people — tests Re-ID discrimination
     python main.py --bystander
 
-    # Target disappears, no beacon — skips BLE_HUNT, goes straight to LOST_IDLE
+    # Target disappears, no beacon — skips BLE_HUNT, goes to LOST_IDLE
     python main.py --disappear 10 --no-beacon
 
     # Print every cycle instead of every 10
     python main.py --log-every 1
 
-    # Real webcam, still mock tracker + reid
-    python main.py --source webcam
+    # Real webcam + real YOLOv8 detector, still mock tracker + reid
+    python main.py --source webcam --detector yolo
 
-    # Full real stack (requires ultralytics + torchreid installed)
-    python main.py --source webcam --tracker bytetrack --reid osnet
+    # Full real stack
+    python main.py --source webcam --detector yolo --tracker bytetrack --reid osnet
 
-    # Video file as input
-    python main.py --source file --video /path/to/test.mp4
-
-Run python main.py --help for all options.
+    # Video file as source
+    python main.py --source file --video /path/to/test.mp4 --detector yolo
 """
 
 import argparse
 import sys
 import os
 
+import numpy as np
+
 sys.path.insert(0, os.path.dirname(__file__))
 
+from interfaces import ImageSource
 from implementations import (
     WebcamSource,
     VideoFileSource,
@@ -63,6 +66,41 @@ from implementations import (
 )
 from core import TrackingPipeline, PipelineConfig
 
+
+# ── SyntheticSource ───────────────────────────────────────────────────────────
+
+class SyntheticSource(ImageSource):
+    """
+    ImageSource that produces blank black frames.
+    Paired with MockDetector, which generates synthetic detections
+    independently of frame content. Used for zero-dependency testing.
+    """
+
+    def __init__(self, width: int = 1280, height: int = 720, fps: float = 10.0):
+        self._width  = width
+        self._height = height
+        self._fps    = fps
+
+    def read(self) -> np.ndarray:
+        return np.zeros((self._height, self._width, 3), dtype=np.uint8)
+
+    def release(self) -> None:
+        pass
+
+    @property
+    def frame_width(self) -> int:
+        return self._width
+
+    @property
+    def frame_height(self) -> int:
+        return self._height
+
+    @property
+    def fps(self) -> float:
+        return self._fps
+
+
+# ── CLI ───────────────────────────────────────────────────────────────────────
 
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(
@@ -82,6 +120,11 @@ def parse_args() -> argparse.Namespace:
         help="Webcam device index (default: 0)"
     )
     p.add_argument(
+        "--detector", choices=["mock", "yolo"], default="mock",
+        help="Detector implementation (default: mock). "
+             "yolo requires: pip install ultralytics"
+    )
+    p.add_argument(
         "--tracker", choices=["mock", "bytetrack"], default="mock",
         help="Tracker implementation (default: mock). "
              "bytetrack requires: pip install ultralytics"
@@ -98,12 +141,12 @@ def parse_args() -> argparse.Namespace:
     p.add_argument(
         "--bystander", action="store_true",
         help="Add a second synthetic person to test Re-ID discrimination "
-             "(mock source only)"
+             "(mock detector only)"
     )
     p.add_argument(
         "--disappear", type=float, default=None, metavar="SECONDS",
         help="Target disappears after N seconds — triggers recovery states "
-             "(mock source only)"
+             "(mock detector only)"
     )
     p.add_argument(
         "--no-beacon", action="store_true",
@@ -116,97 +159,110 @@ def parse_args() -> argparse.Namespace:
     return p.parse_args()
 
 
-def main() -> None:
-    args = parse_args()
+# ── Builder helpers ───────────────────────────────────────────────────────────
 
-    # ── Image source + detector ───────────────────────────────────────────────
-
+def _build_source(args: argparse.Namespace) -> ImageSource:
     if args.source == "mock":
-        import numpy as np
+        source = SyntheticSource(fps=args.fps)
+        print("[MAIN] Source:    SyntheticSource (blank frames)")
+        return source
 
-        class _SyntheticSource:
-            """Minimal ImageSource producing blank frames for MockDetector."""
-            def read(self): return np.zeros((720, 1280, 3), dtype=np.uint8)
-            def release(self): pass
-            frame_width  = 1280
-            frame_height = 720
-            fps          = args.fps
+    if args.source == "webcam":
+        source = WebcamSource(device_index=args.device)
+        print(f"[MAIN] Source:    WebcamSource "
+              f"(device={args.device}  "
+              f"{source.frame_width}x{source.frame_height} @ {source.fps:.0f}fps)")
+        return source
 
-        source   = _SyntheticSource()
-        detector = MockDetector(
-            frame_width=1280,
-            frame_height=720,
-            include_bystander=args.bystander,
-            disappear_at_seconds=args.disappear,
-        )
-        print("[MAIN] Source:   Synthetic (mock frames)")
-        print(f"[MAIN] Detector: MockDetector"
-              + (" + bystander" if args.bystander else "")
-              + (f" (disappears at {args.disappear}s)" if args.disappear else ""))
+    # file
+    if not args.video:
+        print("ERROR: --source=file requires --video <path>")
+        sys.exit(1)
+    source = VideoFileSource(path=args.video, loop=False)
+    print(f"[MAIN] Source:    VideoFileSource ({args.video}  "
+          f"{source.frame_width}x{source.frame_height} @ {source.fps:.0f}fps)")
+    return source
 
-    elif args.source == "webcam":
-        source   = WebcamSource(device_index=args.device)
-        detector = MockDetector(frame_width=source.frame_width,
-                                frame_height=source.frame_height)
-        print(f"[MAIN] Source:   WebcamSource (device {args.device})")
-        print("[MAIN] Detector: MockDetector "
-              "(swap for YoloV8Detector when ready)")
 
-    else:  # file
-        if not args.video:
-            print("ERROR: --source=file requires --video <path>")
+def _build_detector(args: argparse.Namespace, source: ImageSource):
+    if args.detector == "yolo":
+        try:
+            from implementations.yolov8_detector import YoloV8Detector
+            detector = YoloV8Detector()
+            print("[MAIN] Detector:  YoloV8Detector (yolov8n.pt)")
+            return detector
+        except ImportError:
+            print("ERROR: YoloV8Detector requires ultralytics.\n"
+                  "       Install with: pip install ultralytics\n"
+                  "       Or omit --detector to use MockDetector.")
             sys.exit(1)
-        source   = VideoFileSource(path=args.video, loop=False)
-        detector = MockDetector(frame_width=source.frame_width,
-                                frame_height=source.frame_height)
-        print(f"[MAIN] Source:   VideoFileSource ({args.video})")
-        print("[MAIN] Detector: MockDetector "
-              "(swap for YoloV8Detector when ready)")
 
-    # ── Tracker ───────────────────────────────────────────────────────────────
+    # mock — note: --bystander and --disappear only apply here
+    detector = MockDetector(
+        frame_width=source.frame_width,
+        frame_height=source.frame_height,
+        include_bystander=args.bystander,
+        disappear_at_seconds=args.disappear,
+    )
+    note = ""
+    if args.bystander:  note += " +bystander"
+    if args.disappear:  note += f" (disappears at {args.disappear}s)"
+    print(f"[MAIN] Detector:  MockDetector{note} "
+          f"(synthetic sine-wave detections, not real video)")
+    return detector
 
+
+def _build_tracker(args: argparse.Namespace):
     if args.tracker == "bytetrack":
         try:
             from implementations.bytetrack_tracker import ByteTrackTracker
             tracker = ByteTrackTracker()
-            print("[MAIN] Tracker:  ByteTrackTracker")
+            print("[MAIN] Tracker:   ByteTrackTracker")
+            return tracker
         except ImportError:
             print("ERROR: ByteTrackTracker requires ultralytics.\n"
                   "       Install with: pip install ultralytics\n"
-                  "       Or run without --tracker to use MockTracker.")
+                  "       Or omit --tracker to use MockTracker.")
             sys.exit(1)
-    else:
-        tracker = MockTracker()
-        print("[MAIN] Tracker:  MockTracker (IoU-based, no install needed)")
 
-    # ── Re-ID model ───────────────────────────────────────────────────────────
+    tracker = MockTracker()
+    print("[MAIN] Tracker:   MockTracker (IoU-based, no install needed)")
+    return tracker
 
+
+def _build_reid(args: argparse.Namespace):
     if args.reid == "osnet":
         try:
             from implementations.osnet_reid import OSNetReIDModel
             reid = OSNetReIDModel()
-            print("[MAIN] Re-ID:    OSNetReIDModel (osnet_x0_25)")
+            print("[MAIN] Re-ID:     OSNetReIDModel (osnet_x0_25)")
+            return reid
         except ImportError:
             print("ERROR: OSNetReIDModel requires torchreid.\n"
                   "       Install with: pip install torchreid\n"
-                  "       Or run without --reid to use MockReIDModel.")
+                  "       Or omit --reid to use MockReIDModel.")
             sys.exit(1)
-    else:
-        reid = MockReIDModel()
-        print("[MAIN] Re-ID:    MockReIDModel (synthetic embeddings, no install needed)")
 
-    # ── Motor controller ──────────────────────────────────────────────────────
+    reid = MockReIDModel()
+    print("[MAIN] Re-ID:     MockReIDModel (synthetic embeddings, no install needed)")
+    return reid
 
+
+# ── Entry point ───────────────────────────────────────────────────────────────
+
+def main() -> None:
+    args = parse_args()
+
+    source     = _build_source(args)
+    detector   = _build_detector(args, source)
+    tracker    = _build_tracker(args)
+    reid       = _build_reid(args)
     controller = PrintController(log_every_n=args.log_every)
+    beacon     = MockBeaconReader(available=not args.no_beacon)
+
     print("[MAIN] Controller: PrintController (swap for PwmController with motors)")
-
-    # ── Beacon ────────────────────────────────────────────────────────────────
-
-    beacon = MockBeaconReader(available=not args.no_beacon)
-    print(f"[MAIN] Beacon:   MockBeaconReader "
+    print(f"[MAIN] Beacon:    MockBeaconReader "
           f"({'disabled' if args.no_beacon else 'synthetic RSSI'})")
-
-    # ── Pipeline config ───────────────────────────────────────────────────────
 
     config = PipelineConfig(
         target_fps=args.fps,
@@ -216,9 +272,7 @@ def main() -> None:
           f"Lost grace: {config.lost_grace_cycles} cycles "
           f"({config.lost_grace_cycles / args.fps:.1f}s)\n")
 
-    # ── Run ───────────────────────────────────────────────────────────────────
-
-    pipeline = TrackingPipeline(
+    TrackingPipeline(
         source=source,
         detector=detector,
         tracker=tracker,
@@ -226,8 +280,7 @@ def main() -> None:
         controller=controller,
         beacon=beacon,
         config=config,
-    )
-    pipeline.run()
+    ).run()
 
 
 if __name__ == "__main__":
