@@ -4,24 +4,21 @@ main.py — Pip entry point.
 Wires together all implementations and starts the tracking pipeline.
 
 Default stack (zero dependencies beyond opencv-python + numpy):
-    Source:     SyntheticSource (blank frames, pairs with MockDetector)
-    Detector:   MockDetector    (synthetic sine-wave detections)
-    Tracker:    MockTracker     (IoU-based, no install needed)
-    Re-ID:      MockReIDModel   (synthetic embeddings, no install needed)
-    Controller: PrintController (logs motor commands to stdout)
-    Beacon:     MockBeaconReader (synthetic RSSI)
+    Source:     SyntheticSource   blank frames paired with MockDetector
+    Detector:   MockDetector      synthetic sine-wave detections
+    Tracker:    MockTracker       IoU-based, no install needed
+    Re-ID:      MockReIDModel     synthetic embeddings, no install needed
+    Controller: PrintController   logs motor commands to stdout
+    Beacon:     MockBeaconReader  synthetic RSSI
 
-Upgrade path — swap in real implementations as packages are installed:
-
-    --detector yolo       requires: pip install ultralytics
-    --tracker  bytetrack  requires: pip install ultralytics
-    --reid     osnet      requires: pip install torchreid
-    --source   webcam     requires: USB camera connected
-    --source   file       requires: --video <path>
+Real stack (requires: pip install ultralytics torchreid gdown tensorboard):
+    Detector:   YoloV8Detector      real YOLOv8n person detection
+    Tracker:    ByteTrackTracker    real ByteTrack multi-object tracking
+    Re-ID:      OSNetReIDModel      real OSNet person Re-ID
 
 Usage examples:
 
-    # Basic mock run — synthetic detections, watch motor commands + states
+    # Basic mock run
     python main.py
 
     # Target disappears after 10s — watch recovery states
@@ -30,20 +27,20 @@ Usage examples:
     # Two synthetic people — tests Re-ID discrimination
     python main.py --bystander
 
-    # Target disappears, no beacon — skips BLE_HUNT, goes to LOST_IDLE
+    # Target disappears, no beacon — goes straight to LOST_IDLE
     python main.py --disappear 10 --no-beacon
 
-    # Print every cycle instead of every 10
-    python main.py --log-every 1
-
-    # Real webcam + real YOLOv8 detector, still mock tracker + reid
-    python main.py --source webcam --detector yolo
+    # Real webcam, real detector + tracker, mock Re-ID
+    python main.py --source webcam --detector yolo --tracker bytetrack
 
     # Full real stack
     python main.py --source webcam --detector yolo --tracker bytetrack --reid osnet
 
-    # Video file as source
-    python main.py --source file --video /path/to/test.mp4 --detector yolo
+    # Video file, full real stack
+    python main.py --source file --video /path/to/test.mp4 --detector yolo --tracker bytetrack --reid osnet
+
+    # Print every cycle
+    python main.py --log-every 1
 """
 
 import argparse
@@ -71,9 +68,9 @@ from core import TrackingPipeline, PipelineConfig
 
 class SyntheticSource(ImageSource):
     """
-    ImageSource that produces blank black frames.
+    ImageSource producing blank black frames.
     Paired with MockDetector, which generates synthetic detections
-    independently of frame content. Used for zero-dependency testing.
+    independently of frame content. Zero-dependency testing.
     """
 
     def __init__(self, width: int = 1280, height: int = 720, fps: float = 10.0):
@@ -132,7 +129,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument(
         "--reid", choices=["mock", "osnet"], default="mock",
         help="Re-ID implementation (default: mock). "
-             "osnet requires: pip install torchreid"
+             "osnet requires: pip install torchreid gdown tensorboard"
     )
     p.add_argument(
         "--fps", type=float, default=10.0,
@@ -140,13 +137,11 @@ def parse_args() -> argparse.Namespace:
     )
     p.add_argument(
         "--bystander", action="store_true",
-        help="Add a second synthetic person to test Re-ID discrimination "
-             "(mock detector only)"
+        help="Add a second synthetic person (mock detector only)"
     )
     p.add_argument(
         "--disappear", type=float, default=None, metavar="SECONDS",
-        help="Target disappears after N seconds — triggers recovery states "
-             "(mock detector only)"
+        help="Target disappears after N seconds (mock detector only)"
     )
     p.add_argument(
         "--no-beacon", action="store_true",
@@ -163,9 +158,8 @@ def parse_args() -> argparse.Namespace:
 
 def _build_source(args: argparse.Namespace) -> ImageSource:
     if args.source == "mock":
-        source = SyntheticSource(fps=args.fps)
         print("[MAIN] Source:    SyntheticSource (blank frames)")
-        return source
+        return SyntheticSource(fps=args.fps)
 
     if args.source == "webcam":
         source = WebcamSource(device_index=args.device)
@@ -197,7 +191,6 @@ def _build_detector(args: argparse.Namespace, source: ImageSource):
                   "       Or omit --detector to use MockDetector.")
             sys.exit(1)
 
-    # mock — note: --bystander and --disappear only apply here
     detector = MockDetector(
         frame_width=source.frame_width,
         frame_height=source.frame_height,
@@ -205,18 +198,17 @@ def _build_detector(args: argparse.Namespace, source: ImageSource):
         disappear_at_seconds=args.disappear,
     )
     note = ""
-    if args.bystander:  note += " +bystander"
-    if args.disappear:  note += f" (disappears at {args.disappear}s)"
-    print(f"[MAIN] Detector:  MockDetector{note} "
-          f"(synthetic sine-wave detections, not real video)")
+    if args.bystander: note += " +bystander"
+    if args.disappear: note += f" (disappears at {args.disappear}s)"
+    print(f"[MAIN] Detector:  MockDetector{note} (synthetic, not real video)")
     return detector
 
 
-def _build_tracker(args: argparse.Namespace):
+def _build_tracker(args: argparse.Namespace, detector):
     if args.tracker == "bytetrack":
         try:
             from implementations.bytetrack_tracker import ByteTrackTracker
-            tracker = ByteTrackTracker()
+            tracker = ByteTrackTracker(detector=detector, frame_rate=int(args.fps))
             print("[MAIN] Tracker:   ByteTrackTracker")
             return tracker
         except ImportError:
@@ -226,7 +218,7 @@ def _build_tracker(args: argparse.Namespace):
             sys.exit(1)
 
     tracker = MockTracker()
-    print("[MAIN] Tracker:   MockTracker (IoU-based, no install needed)")
+    print("[MAIN] Tracker:   MockTracker (IoU-based)")
     return tracker
 
 
@@ -239,12 +231,12 @@ def _build_reid(args: argparse.Namespace):
             return reid
         except ImportError:
             print("ERROR: OSNetReIDModel requires torchreid.\n"
-                  "       Install with: pip install torchreid\n"
+                  "       Install with: pip install torchreid gdown tensorboard\n"
                   "       Or omit --reid to use MockReIDModel.")
             sys.exit(1)
 
     reid = MockReIDModel()
-    print("[MAIN] Re-ID:     MockReIDModel (synthetic embeddings, no install needed)")
+    print("[MAIN] Re-ID:     MockReIDModel (synthetic embeddings)")
     return reid
 
 
@@ -255,7 +247,7 @@ def main() -> None:
 
     source     = _build_source(args)
     detector   = _build_detector(args, source)
-    tracker    = _build_tracker(args)
+    tracker    = _build_tracker(args, detector)
     reid       = _build_reid(args)
     controller = PrintController(log_every_n=args.log_every)
     beacon     = MockBeaconReader(available=not args.no_beacon)

@@ -5,33 +5,35 @@ Person detection using YOLOv8n via the Ultralytics package.
 
     pip install ultralytics
 
-YOLOv8n is the nano variant — the smallest and fastest in the YOLOv8
-family, designed for edge devices. On RPi5 with INT8 quantization it
-runs at approximately 15–25ms per frame, making 10fps comfortably
-achievable while leaving headroom for tracking and Re-ID.
+Only persons are returned (COCO class 0). All other detected classes
+are discarded.
+
+Results caching:
+    detect() caches the raw Ultralytics Results object from model.predict()
+    in self.last_results. ByteTrackTracker reads this directly via
+    detector.last_results, passing it straight to BYTETracker.update().
+
+    This avoids any bridge/conversion layer — the Results object that
+    model.predict() returns is exactly what BYTETracker.update() expects.
+    Reference: https://docs.ultralytics.com/reference/trackers/byte_tracker/
 
 Model download:
     Weights (~6MB) are downloaded automatically on first instantiation
-    and cached in ~/.cache/ultralytics/. Subsequent runs use the cache.
+    and cached in ~/.cache/ultralytics/.
 
-Only persons are returned (COCO class 0). All other detected classes
-are discarded — the pipeline only needs to track people.
-
-Export for faster inference on RPi5 (optional, run once):
+NCNN export for faster RPi5 inference (run once, optional):
     from ultralytics import YOLO
-    model = YOLO('yolov8n.pt')
-    model.export(format='ncnn')   # produces yolov8n_ncnn_model/
+    YOLO('yolov8n.pt').export(format='ncnn')
     # Then pass model_path='yolov8n_ncnn_model' to YoloV8Detector
 """
 
-from typing import List
+from typing import List, Optional
 
 import numpy as np
 
 from interfaces import Detector
 from models import BoundingBox, Detection
 
-# COCO class index for 'person'
 _PERSON_CLASS = 0
 
 
@@ -44,11 +46,9 @@ class YoloV8Detector(Detector):
         device: str = "cpu",
     ):
         """
-        model_path:           'yolov8n.pt' downloads automatically.
-                              Pass path to exported NCNN model for faster
-                              inference on RPi5 (see module docstring).
+        model_path:           'yolov8n.pt' auto-downloads on first run.
         confidence_threshold: detections below this score are discarded.
-        device:               'cpu' for RPi5. Use 'cuda' if a GPU is present.
+        device:               'cpu' for RPi5. 'cuda' if GPU present.
         """
         try:
             from ultralytics import YOLO
@@ -59,42 +59,55 @@ class YoloV8Detector(Detector):
             ) from e
 
         self._threshold = confidence_threshold
-        self._model = YOLO(model_path)
         self._device = device
-        print(f"[DETECTOR] YOLOv8 loaded — model={model_path}  "
+        self._model = YOLO(model_path)
+
+        # Cached raw Results from the most recent predict() call.
+        # ByteTrackTracker reads this directly — no conversion needed.
+        self._last_results: Optional[list] = None
+
+        print(f"[DETECTOR] YoloV8Detector loaded — model={model_path}  "
               f"device={device}  threshold={confidence_threshold}")
 
     def detect(self, frame: np.ndarray) -> List[Detection]:
         """
-        Run YOLOv8n on a single BGR frame and return all person detections.
-        Non-person classes are filtered out before returning.
+        Run YOLOv8n on a single BGR frame.
+        Caches raw Results in self.last_results for use by ByteTrackTracker.
+        Returns one Detection per person found.
         """
-        # Ultralytics expects BGR numpy array — matches OpenCV convention
-        results = self._model(
+        results = self._model.predict(
             frame,
-            classes=[_PERSON_CLASS],   # only detect persons
+            classes=[_PERSON_CLASS],
             conf=self._threshold,
             device=self._device,
-            verbose=False,             # suppress per-frame console output
+            verbose=False,
         )
+
+        # Cache the full Results list — ByteTrackTracker uses results[0]
+        self._last_results = results
 
         detections: List[Detection] = []
         for result in results:
+            if result.boxes is None:
+                continue
             for box in result.boxes:
-                # xyxy: tensor of shape (1, 4) — [x1, y1, x2, y2]
                 x1, y1, x2, y2 = box.xyxy[0].tolist()
                 conf = float(box.conf[0])
                 detections.append(Detection(
-                    box=BoundingBox(
-                        x=x1,
-                        y=y1,
-                        w=x2 - x1,
-                        h=y2 - y1,
-                    ),
+                    box=BoundingBox(x=x1, y=y1, w=x2 - x1, h=y2 - y1),
                     confidence=round(conf, 4),
                 ))
 
         return detections
+
+    @property
+    def last_results(self) -> Optional[list]:
+        """
+        Raw Ultralytics Results list from the most recent detect() call.
+        ByteTrackTracker passes results[0] directly to BYTETracker.update().
+        None until detect() has been called at least once.
+        """
+        return self._last_results
 
     @property
     def confidence_threshold(self) -> float:

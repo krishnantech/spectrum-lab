@@ -6,20 +6,20 @@ Always-available exports (zero dependencies beyond opencv + numpy):
     MockDetector, MockTracker, MockReIDModel
     PrintController, MockBeaconReader
 
-Conditionally-available exports (require pip install):
-    YoloV8Detector    — requires: pip install ultralytics
-    ByteTrackTracker  — requires: pip install ultralytics
-    OSNetReIDModel    — requires: pip install torchreid
+Conditionally-available exports (require pip install ultralytics):
+    YoloV8Detector      — real person detector
+    ByteTrackTracker    — real multi-object tracker
 
-The three real-model implementations are NOT imported here at module level.
-Import them directly where needed:
+Conditionally-available exports (require pip install torchreid):
+    OSNetReIDModel      — real person Re-ID
+
+Real-model implementations are NOT imported at module level so the
+package loads cleanly with only opencv + numpy installed.
+Import them directly:
 
     from implementations.yolov8_detector import YoloV8Detector
     from implementations.bytetrack_tracker import ByteTrackTracker
     from implementations.osnet_reid import OSNetReIDModel
-
-This ensures the package imports cleanly on a fresh Pi with only
-opencv + numpy installed, before the real models are available.
 """
 
 from .webcam_source import WebcamSource
