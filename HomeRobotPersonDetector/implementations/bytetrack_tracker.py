@@ -12,7 +12,9 @@ How it receives detections:
     BYTETracker.update() expects the raw Results object produced by
     model.predict(). Rather than constructing a bridge type, this class
     reads the cached Results directly from YoloV8Detector.last_results
-    and passes results[0] straight to BYTETracker.update().
+    and passes results[0].boxes to BYTETracker.update().
+    BYTETracker expects a Boxes object — not the outer Results — because
+    it accesses .conf, .xywh, and .cls directly on its input.
 
     This means ByteTrackTracker must be paired with YoloV8Detector.
     Using it with MockDetector falls back to MockTracker behaviour
@@ -86,27 +88,32 @@ class ByteTrackTracker(Tracker):
 
     def update(self, detections: List[Detection], frame: np.ndarray) -> List[Track]:
         """
-        Pass the cached Results object from YoloV8Detector directly to
+        Pass the Boxes object from YoloV8Detector's cached Results directly to
         BYTETracker.update(). The detections argument is accepted for
-        interface compatibility but not used here — the Results object
-        already contains the same information in the format BYTETracker expects.
+        interface compatibility but not used here.
+
+        BYTETracker.update() expects a Boxes-like object with .conf, .xywh,
+        and .cls — not the outer Results object. results[0].boxes provides this.
         """
         results = self._detector.last_results
         if not results:
             return []
+        boxes = results[0].boxes
+        if boxes is None:
+            return []
 
-        stracks = self._tracker.update(results[0])
+        stracks = self._tracker.update(boxes)
 
+        # stracks is an ndarray of shape (N, 8): [x1, y1, x2, y2, track_id, score, cls, idx]
         return [
             Track(
-                track_id=int(t.track_id),
+                track_id=int(t[4]),
                 box=BoundingBox(
-                    x=float(t.tlwh[0]),
-                    y=float(t.tlwh[1]),
-                    w=float(t.tlwh[2]),
-                    h=float(t.tlwh[3]),
+                    x=float(t[0]),
+                    y=float(t[1]),
+                    w=float(t[2] - t[0]),
+                    h=float(t[3] - t[1]),
                 ),
-                frames_tracked=int(t.tracklet_len),
             )
             for t in stracks
         ]

@@ -13,9 +13,9 @@ Results caching:
     in self.last_results. ByteTrackTracker reads this directly via
     detector.last_results, passing it straight to BYTETracker.update().
 
-    This avoids any bridge/conversion layer — the Results object that
-    model.predict() returns is exactly what BYTETracker.update() expects.
-    Reference: https://docs.ultralytics.com/reference/trackers/byte_tracker/
+    ByteTrackTracker reads detector.last_results and passes results[0].boxes
+    to BYTETracker.update(). BYTETracker expects a Boxes object (not the outer
+    Results), because it accesses .conf, .xywh, and .cls directly.
 
 Model download:
     Weights (~6MB) are downloaded automatically on first instantiation
@@ -83,7 +83,7 @@ class YoloV8Detector(Detector):
             verbose=False,
         )
 
-        # Cache the full Results list — ByteTrackTracker uses results[0]
+        # Cache the full Results list — ByteTrackTracker uses results[0].boxes
         self._last_results = results
 
         detections: List[Detection] = []
@@ -104,7 +104,7 @@ class YoloV8Detector(Detector):
     def last_results(self) -> Optional[list]:
         """
         Raw Ultralytics Results list from the most recent detect() call.
-        ByteTrackTracker passes results[0] directly to BYTETracker.update().
+        ByteTrackTracker passes results[0].boxes to BYTETracker.update().
         None until detect() has been called at least once.
         """
         return self._last_results
