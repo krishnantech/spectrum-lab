@@ -2,6 +2,7 @@ numpy
 opencv-python
 ultralytics
 torchreid
+flask
 
 # On Raspberry Pi, install torch separately before the above:
 # pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu

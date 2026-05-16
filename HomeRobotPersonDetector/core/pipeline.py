@@ -39,7 +39,7 @@ Auto-enrollment:
 
 import time
 from dataclasses import dataclass
-from typing import Optional
+from typing import Callable, Optional
 
 import numpy as np
 
@@ -81,6 +81,7 @@ class TrackingPipeline:
         controller: MotorController,
         beacon: BeaconReader,
         config: Optional[PipelineConfig] = None,
+        on_cycle: Optional[Callable] = None,
     ):
         self._source     = source
         self._detector   = detector
@@ -89,6 +90,7 @@ class TrackingPipeline:
         self._controller = controller
         self._beacon     = beacon
         self._cfg        = config or PipelineConfig()
+        self._on_cycle   = on_cycle
         self._recovery   = RecoveryStateMachine()
 
         self._cycle       = 0
@@ -154,6 +156,7 @@ class TrackingPipeline:
     # ── Internal ──────────────────────────────────────────────────────────────
 
     def _cycle_once(self) -> dict:
+        t0 = time.monotonic()
         self._cycle += 1
 
         # ── 1. Capture ────────────────────────────────────────────────────────
@@ -211,6 +214,7 @@ class TrackingPipeline:
         recovery_output = self._recovery.update(beacon_reading)
 
         # ── 9. Send motor command ─────────────────────────────────────────────
+        cmd = MotorCommand.stop()
         if not self._controller.is_override_active:
             if self._recovery.state == RecoveryState.TRACKING and target is not None:
                 cmd = self._tracking_command(target, frame)
@@ -235,11 +239,16 @@ class TrackingPipeline:
             "last_h_error":     self._last_horizontal_error,
             "recovery_state":   self._recovery.state.name,
             "cycles_lost":      self._cycles_lost,
+            "cycle_ms":         round((time.monotonic() - t0) * 1000, 1),
+            "similarity_cache": dict(self._similarity_cache),
         }
 
         n = self._cfg.log_every_n_cycles
         if n > 0 and self._cycle % n == 0:
             self._log(status, recovery_output.message)
+
+        if self._on_cycle is not None:
+            self._on_cycle(frame, detections, tracks, target, cmd, status)
 
         return status
 

@@ -151,6 +151,18 @@ def parse_args() -> argparse.Namespace:
         "--log-every", type=int, default=10,
         help="Print status line every N cycles (default: 10, 0=never)"
     )
+    p.add_argument(
+        "--gui", action="store_true",
+        help="Start Flask monitoring GUI (live video + status panel)"
+    )
+    p.add_argument(
+        "--host", type=str, default="0.0.0.0",
+        help="Flask bind address (default: 0.0.0.0 — reachable on LAN)"
+    )
+    p.add_argument(
+        "--port", type=int, default=5000,
+        help="Flask port (default: 5000)"
+    )
     return p.parse_args()
 
 
@@ -264,6 +276,13 @@ def main() -> None:
           f"Lost grace: {config.lost_grace_cycles} cycles "
           f"({config.lost_grace_cycles / args.fps:.1f}s)\n")
 
+    on_cycle = None
+    if args.gui:
+        from implementations.flask_visualizer import FlaskVisualizer
+        viz = FlaskVisualizer(host=args.host, port=args.port)
+        viz.start()
+        on_cycle = viz.on_cycle
+
     TrackingPipeline(
         source=source,
         detector=detector,
@@ -272,6 +291,7 @@ def main() -> None:
         controller=controller,
         beacon=beacon,
         config=config,
+        on_cycle=on_cycle,
     ).run()
 
 
