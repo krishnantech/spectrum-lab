@@ -1,6 +1,6 @@
 numpy
 opencv-python
-ultralytics
+ultralytics==8.4.47
 torchreid
 flask
 
