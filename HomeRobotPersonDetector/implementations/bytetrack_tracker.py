@@ -98,6 +98,9 @@ class ByteTrackTracker(Tracker):
         results = self._detector.last_results
         if not results:
             return []
+        assert len(results) == 1, (
+            f"ByteTrackTracker expects single-frame input, got {len(results)} results"
+        )
         boxes = results[0].boxes
         if boxes is None:
             return []
