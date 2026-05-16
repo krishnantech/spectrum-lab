@@ -2,6 +2,8 @@ numpy
 opencv-python
 ultralytics==8.4.47
 torchreid
+gdown                 # undeclared torchreid dependency
+tensorboard           # undeclared torchreid dependency
 flask
 
 # On Raspberry Pi, install torch separately before the above:
