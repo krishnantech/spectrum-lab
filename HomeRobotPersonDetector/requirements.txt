@@ -8,17 +8,8 @@ flask
 
 # ── PyTorch — install manually BEFORE pip install -r requirements.txt ────────
 #
-# These require a separate index URL and must be installed first.
-# pip will skip them during requirements.txt install if already present.
-#
-# Windows — CUDA (Nvidia GPU, recommended):
-#   pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu126
-#
-# Windows — CPU only (no Nvidia GPU):
+# Windows — CPU only (development/testing, GPU not required):
 #   pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cpu
 #
 # Raspberry Pi 5 — ARM64 CPU:
 #   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-#
-# After installing torch, run:
-#   pip install -r requirements.txt
