@@ -152,6 +152,10 @@ def parse_args() -> argparse.Namespace:
         help="Print status line every N cycles (default: 10, 0=never)"
     )
     p.add_argument(
+        "--profile", action="store_true",
+        help="Print per-stage timing (detect/track/reid) every cycle"
+    )
+    p.add_argument(
         "--gui", action="store_true",
         help="Start Flask monitoring GUI (live video + status panel)"
     )
@@ -271,6 +275,7 @@ def main() -> None:
     config = PipelineConfig(
         target_fps=args.fps,
         log_every_n_cycles=args.log_every,
+        profile=args.profile,
     )
     print(f"[MAIN] Cycle rate: {args.fps} fps  |  "
           f"Lost grace: {config.lost_grace_cycles} cycles "

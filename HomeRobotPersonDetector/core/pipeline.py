@@ -63,6 +63,9 @@ class PipelineConfig:
     # Print a status line every N cycles (0 = never)
     log_every_n_cycles: int = 10
 
+    # Print per-stage timing (detect / track / reid) every cycle
+    profile: bool = False
+
     # Proportional gain for the tracking PID (angular)
     kp_angular: float = 0.5
 
@@ -164,9 +167,11 @@ class TrackingPipeline:
 
         # ── 2. Detect ─────────────────────────────────────────────────────────
         detections = self._detector.detect(frame)
+        t1 = time.monotonic()
 
         # ── 3. Track ──────────────────────────────────────────────────────────
         tracks = self._tracker.update(detections, frame)
+        t2 = time.monotonic()
 
         # ── 4. Re-ID ──────────────────────────────────────────────────────────
         # process() returns one ReIDResult per track.
@@ -176,6 +181,9 @@ class TrackingPipeline:
             for result in reid_results:
                 if result.similarity > 0.0:
                     self._similarity_cache[result.track_id] = result.similarity
+        t3 = time.monotonic()
+        if self._cfg.profile and self._cycle % 100 == 0:
+            print(f"[PERF] detect={1000*(t1-t0):.0f}ms  track={1000*(t2-t1):.0f}ms  reid={1000*(t3-t2):.0f}ms")
 
         # Drop cache entries for tracks that are no longer active
         active_ids = {t.track_id for t in tracks}
