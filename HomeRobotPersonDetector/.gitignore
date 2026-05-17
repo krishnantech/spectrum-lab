@@ -1,0 +1,9 @@
+# YOLOv8 model weights and exports — generated locally, not checked in
+*.pt
+yolov8n_ncnn_model/
+yolov8n_openvino_model/
+
+# Python
+.venv/
+__pycache__/
+*.pyc

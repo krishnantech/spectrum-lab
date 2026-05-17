@@ -44,8 +44,9 @@ Usage examples:
 """
 
 import argparse
-import sys
 import os
+import platform
+import sys
 
 import numpy as np
 
@@ -170,6 +171,18 @@ def parse_args() -> argparse.Namespace:
     return p.parse_args()
 
 
+# ── Model path ───────────────────────────────────────────────────────────────
+
+def _default_model_path() -> str:
+    if platform.machine() == "aarch64":          # Raspberry Pi
+        if os.path.exists("yolov8n_ncnn_model"):
+            return "yolov8n_ncnn_model"
+    elif platform.system() == "Windows":
+        if os.path.exists("yolov8n_openvino_model"):
+            return "yolov8n_openvino_model"
+    return "yolov8n.pt"                          # fallback — auto-downloads
+
+
 # ── Builder helpers ───────────────────────────────────────────────────────────
 
 def _build_source(args: argparse.Namespace) -> ImageSource:
@@ -200,8 +213,9 @@ def _build_detector(args: argparse.Namespace, source: ImageSource):
             import torch
             from implementations.yolov8_detector import YoloV8Detector
             device = "cuda" if torch.cuda.is_available() else "cpu"
-            detector = YoloV8Detector(device=device)
-            print(f"[MAIN] Detector:  YoloV8Detector (yolov8n.pt)  device={device}")
+            model_path = _default_model_path()
+            detector = YoloV8Detector(model_path=model_path, device=device)
+            print(f"[MAIN] Detector:  YoloV8Detector ({model_path})  device={device}")
             return detector
         except ImportError:
             print("ERROR: YoloV8Detector requires ultralytics.\n"
