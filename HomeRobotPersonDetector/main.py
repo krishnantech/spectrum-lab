@@ -197,9 +197,11 @@ def _build_source(args: argparse.Namespace) -> ImageSource:
 def _build_detector(args: argparse.Namespace, source: ImageSource):
     if args.detector == "yolo":
         try:
+            import torch
             from implementations.yolov8_detector import YoloV8Detector
-            detector = YoloV8Detector()
-            print("[MAIN] Detector:  YoloV8Detector (yolov8n.pt)")
+            device = "cuda" if torch.cuda.is_available() else "cpu"
+            detector = YoloV8Detector(device=device)
+            print(f"[MAIN] Detector:  YoloV8Detector (yolov8n.pt)  device={device}")
             return detector
         except ImportError:
             print("ERROR: YoloV8Detector requires ultralytics.\n"
