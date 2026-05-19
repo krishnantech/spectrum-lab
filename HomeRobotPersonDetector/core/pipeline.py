@@ -98,6 +98,7 @@ class TrackingPipeline:
 
         self._cycle       = 0
         self._cycles_lost = 0
+        self._reid_runs   = 0          # counts actual Re-ID executions for profiling
         self._target_id: Optional[int] = None
 
         # Similarity cache: track_id -> last non-zero similarity score.
@@ -176,14 +177,18 @@ class TrackingPipeline:
         # ── 4. Re-ID ──────────────────────────────────────────────────────────
         # process() returns one ReIDResult per track.
         # Update cache with any non-zero scores; keep previous score otherwise.
+        reid_ran = False
         if tracks and self._reid.is_enrolled:
             reid_results = self._reid.process(frame, tracks)
             for result in reid_results:
                 if result.similarity > 0.0:
                     self._similarity_cache[result.track_id] = result.similarity
+                    reid_ran = True
         t3 = time.monotonic()
-        if self._cfg.profile and self._cycle % 100 == 0:
-            print(f"[PERF] detect={1000*(t1-t0):.0f}ms  track={1000*(t2-t1):.0f}ms  reid={1000*(t3-t2):.0f}ms")
+        if self._cfg.profile and reid_ran:
+            self._reid_runs += 1
+            if self._reid_runs % 20 == 0:   # every 20 Re-ID executions ≈ every 100 pipeline cycles
+                print(f"[PERF] detect={1000*(t1-t0):.0f}ms  track={1000*(t2-t1):.0f}ms  reid={1000*(t3-t2):.0f}ms")
 
         # Drop cache entries for tracks that are no longer active
         active_ids = {t.track_id for t in tracks}
