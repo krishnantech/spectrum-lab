@@ -185,10 +185,12 @@ class TrackingPipeline:
                     self._similarity_cache[result.track_id] = result.similarity
                     reid_ran = True
         t3 = time.monotonic()
-        if self._cfg.profile and reid_ran:
-            self._reid_runs += 1
-            if self._reid_runs % 5 == 0:    # every 5 Re-ID executions (~6s on Pi, ~1.5s on laptop)
-                print(f"[PERF] cycle={self._cycle}  detect={1000*(t1-t0):.0f}ms  track={1000*(t2-t1):.0f}ms  reid={1000*(t3-t2):.0f}ms")
+        if self._cfg.profile:
+            if reid_ran:
+                self._reid_runs += 1
+            if self._cycle % 50 == 0 or reid_ran:
+                reid_note = f"{1000*(t3-t2):.0f}ms" if reid_ran else "skip"
+                print(f"[PERF] cycle={self._cycle}  detect={1000*(t1-t0):.0f}ms  track={1000*(t2-t1):.0f}ms  reid={reid_note}")
 
         # Drop cache entries for tracks that are no longer active
         active_ids = {t.track_id for t in tracks}
