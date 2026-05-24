@@ -1,1 +1,1 @@
-python .\main.py --source file --video .\backyard.mp4 --detector yolo --tracker bytetrack --reid osnet --gui --fps 30
+python .\main.py --source file --video .\LoganPark.mp4 --detector yolo --tracker bytetrack --reid osnet --fps 30 --gui --cycle-stride 1
