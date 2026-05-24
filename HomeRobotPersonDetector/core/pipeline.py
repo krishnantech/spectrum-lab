@@ -141,17 +141,38 @@ class TrackingPipeline:
         print(f"[PIPELINE] Starting at {self._cfg.target_fps} fps. "
               f"Press Ctrl+C to stop.")
 
+        # Wall-clock timer starts at the first source.read() — excludes
+        # source/model loading and beacon startup.
+        run_start: Optional[float] = None
+        work_cycles = 0
         try:
             while True:
                 cycle_start = time.monotonic()
-                self._cycle_once()
+                if run_start is None:
+                    run_start = cycle_start
+                status = self._cycle_once()
+                if not status.get("skipped"):
+                    work_cycles += 1
                 elapsed = time.monotonic() - cycle_start
                 sleep_for = target_interval - elapsed
                 if sleep_for > 0:
                     time.sleep(sleep_for)
         except (KeyboardInterrupt, StopIteration):
-            print("\n[PIPELINE] Stopped.")
+            pass
         finally:
+            if run_start is not None:
+                total = time.monotonic() - run_start
+                tick_fps = self._cycle / total if total > 0 else 0.0
+                work_fps = work_cycles / total if total > 0 else 0.0
+                if self._cfg.cycle_stride > 1:
+                    print(f"\n[PIPELINE] Stopped after {total:.1f}s — "
+                          f"{self._cycle} ticks ({work_cycles} work cycles) "
+                          f"@ {tick_fps:.2f} tick fps / {work_fps:.2f} work fps")
+                else:
+                    print(f"\n[PIPELINE] Stopped after {total:.1f}s — "
+                          f"{self._cycle} cycles @ {tick_fps:.2f} fps")
+            else:
+                print("\n[PIPELINE] Stopped before first frame.")
             self._controller.stop()
             self._beacon.stop()
             self._source.release()
