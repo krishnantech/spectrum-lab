@@ -56,11 +56,18 @@ class PipelineConfig:
     # Cycle rate
     target_fps: float = 10.0
 
-    # How many consecutive cycles without a confirmed target before
-    # notifying the recovery state machine. At 10fps, 15 cycles = 1.5s.
+    # Do real work (detect/track/reid/motor/recovery) every N ticks. On skipped
+    # ticks the source is still drained to keep live streams time-current, but
+    # nothing else runs. Effective work rate = target_fps / cycle_stride.
+    # lost_grace_cycles and reid throttles are measured in WORK cycles, so their
+    # wall-clock meaning scales by cycle_stride.
+    cycle_stride: int = 1
+
+    # How many consecutive work cycles without a confirmed target before
+    # notifying the recovery state machine. At 10fps work rate, 15 = 1.5s.
     lost_grace_cycles: int = 15
 
-    # Print a status line every N cycles (0 = never)
+    # Print a status line every N work cycles (0 = never)
     log_every_n_cycles: int = 10
 
     # Print per-stage timing (detect / track / reid) every cycle
@@ -164,7 +171,12 @@ class TrackingPipeline:
         self._cycle += 1
 
         # ── 1. Capture ────────────────────────────────────────────────────────
+        # Always read so live sources (webcam, RTSP) stay drained to wall clock.
         frame = self._source.read()
+
+        # Whole-cycle skip: drain only, no detect/track/reid/motor/recovery.
+        if self._cycle % self._cfg.cycle_stride != 0:
+            return {"cycle": self._cycle, "skipped": True}
 
         # ── 2. Detect ─────────────────────────────────────────────────────────
         detections = self._detector.detect(frame)

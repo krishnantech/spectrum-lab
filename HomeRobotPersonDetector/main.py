@@ -157,6 +157,12 @@ def parse_args() -> argparse.Namespace:
         help="Print per-stage timing (detect/track/reid) every cycle"
     )
     p.add_argument(
+        "--cycle-stride", type=int, default=1, metavar="N",
+        help="Do real work every N ticks (default: 1). Source still drains "
+             "every tick so streams stay time-current; only detect/track/reid/"
+             "motor/recovery are skipped. Effective work rate = fps / N."
+    )
+    p.add_argument(
         "--gui", action="store_true",
         help="Start Flask monitoring GUI (live video + status panel)"
     )
@@ -292,6 +298,7 @@ def main() -> None:
         target_fps=args.fps,
         log_every_n_cycles=args.log_every,
         profile=args.profile,
+        cycle_stride=args.cycle_stride,
     )
     print(f"[MAIN] Cycle rate: {args.fps} fps  |  "
           f"Lost grace: {config.lost_grace_cycles} cycles "
