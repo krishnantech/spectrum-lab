@@ -133,6 +133,23 @@ def parse_args() -> argparse.Namespace:
              "osnet requires: pip install torchreid gdown tensorboard"
     )
     p.add_argument(
+        "--controller", choices=["print", "romi"], default="print",
+        help="Motor controller (default: print). "
+             "romi requires: pip install smbus2 and a Romi 32u4 over I2C."
+    )
+    p.add_argument(
+        "--romi-bus", type=int, default=1,
+        help="I2C bus number for --controller romi (default: 1)"
+    )
+    p.add_argument(
+        "--romi-addr", type=lambda x: int(x, 0), default=0x14,
+        help="Romi 32u4 I2C address (default: 0x14)"
+    )
+    p.add_argument(
+        "--romi-max-speed", type=float, default=0.45,
+        help="Romi wheel speed in m/s at full PWM (default: 0.45)"
+    )
+    p.add_argument(
         "--fps", type=float, default=10.0,
         help="Pipeline cycle rate in fps (default: 10)"
     )
@@ -260,6 +277,35 @@ def _build_tracker(args: argparse.Namespace, detector):
     return tracker
 
 
+def _build_controller(args: argparse.Namespace):
+    if args.controller == "romi":
+        try:
+            from implementations.romi_controller import RomiController
+            controller = RomiController(
+                bus_num=args.romi_bus,
+                address=args.romi_addr,
+                max_wheel_mps=args.romi_max_speed,
+            )
+            print(f"[MAIN] Controller: RomiController "
+                  f"(i2c-{args.romi_bus} @ 0x{args.romi_addr:02x})")
+            return controller
+        except ImportError:
+            print("ERROR: RomiController requires smbus2.\n"
+                  "       Install with: pip install smbus2\n"
+                  "       Or omit --controller to use PrintController.")
+            sys.exit(1)
+        except (FileNotFoundError, PermissionError, OSError) as e:
+            print(f"ERROR: Could not open I2C bus {args.romi_bus}: {e}\n"
+                  "       Enable I2C (sudo raspi-config -> Interface Options).\n"
+                  "       Verify the Romi is connected: sudo i2cdetect -y 1")
+            sys.exit(1)
+
+    controller = PrintController(log_every_n=args.log_every)
+    print("[MAIN] Controller: PrintController "
+          "(swap for RomiController with --controller romi)")
+    return controller
+
+
 def _build_reid(args: argparse.Namespace):
     if args.reid == "osnet":
         try:
@@ -287,10 +333,9 @@ def main() -> None:
     detector   = _build_detector(args, source)
     tracker    = _build_tracker(args, detector)
     reid       = _build_reid(args)
-    controller = PrintController(log_every_n=args.log_every)
+    controller = _build_controller(args)
     beacon     = MockBeaconReader(available=not args.no_beacon)
 
-    print("[MAIN] Controller: PrintController (swap for PwmController with motors)")
     print(f"[MAIN] Beacon:    MockBeaconReader "
           f"({'disabled' if args.no_beacon else 'synthetic RSSI'})")
 
