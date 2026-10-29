@@ -1,4 +1,4 @@
-numpy
+numpy<2                 # picamera2/simplejpeg on Pi OS Bookworm are built against numpy 1.x — upgrading breaks the C ABI
 opencv-python
 ultralytics==8.4.47   # 8.4.51 breaks BYTETracker on ARM64, do not upgrade without testing
 torchreid
