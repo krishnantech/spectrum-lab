@@ -13,13 +13,18 @@ Conditionally-available exports (require pip install ultralytics):
 Conditionally-available exports (require pip install torchreid):
     OSNetReIDModel      — real person Re-ID
 
-Real-model implementations are NOT imported at module level so the
-package loads cleanly with only opencv + numpy installed.
+Conditionally-available exports (require apt install python3-picamera2
+and a venv with --system-site-packages — Raspberry Pi only):
+    PiCameraSource      — CSI camera via libcamera / picamera2
+
+Real-model and Pi-only implementations are NOT imported at module level
+so the package loads cleanly with only opencv + numpy installed.
 Import them directly:
 
     from implementations.yolov8_detector import YoloV8Detector
     from implementations.bytetrack_tracker import ByteTrackTracker
     from implementations.osnet_reid import OSNetReIDModel
+    from implementations.picamera_source import PiCameraSource
 """
 
 from .webcam_source import WebcamSource

@@ -13,6 +13,7 @@ childguard/
 ├── implementations/
 │   ├── __init__.py
 │   ├── webcam_source.py      # WebcamSource(ImageSource)
+│   ├── picamera_source.py    # PiCameraSource(ImageSource) — Pi CSI, libcamera
 │   ├── video_file_source.py  # VideoFileSource(ImageSource)
 │   ├── yolov8_detector.py    # YoloV8Detector(Detector)
 │   ├── bytetrack_tracker.py  # ByteTrackTracker(Tracker)

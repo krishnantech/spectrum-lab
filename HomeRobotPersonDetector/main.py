@@ -106,8 +106,9 @@ def parse_args() -> argparse.Namespace:
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     p.add_argument(
-        "--source", choices=["mock", "webcam", "file"], default="mock",
-        help="Image source (default: mock)"
+        "--source", choices=["mock", "webcam", "picam", "file"], default="mock",
+        help="Image source (default: mock). "
+             "picam = CSI camera via picamera2 (Raspberry Pi only)."
     )
     p.add_argument(
         "--video", type=str, default=None,
@@ -219,6 +220,22 @@ def _build_source(args: argparse.Namespace) -> ImageSource:
               f"(device={args.device}  "
               f"{source.frame_width}x{source.frame_height} @ {source.fps:.0f}fps)")
         return source
+
+    if args.source == "picam":
+        try:
+            from implementations.picamera_source import PiCameraSource
+            source = PiCameraSource(camera_num=args.device)
+            print(f"[MAIN] Source:    PiCameraSource "
+                  f"(camera_num={args.device}  "
+                  f"{source.frame_width}x{source.frame_height} @ {source.fps:.0f}fps)")
+            return source
+        except ImportError:
+            print("ERROR: PiCameraSource requires picamera2 (Raspberry Pi only).\n"
+                  "       Install with: sudo apt install -y python3-picamera2 "
+                  "python3-libcamera python3-kms++\n"
+                  "       And recreate the venv with --system-site-packages.\n"
+                  "       On non-Pi hardware, use --source webcam or --source file.")
+            sys.exit(1)
 
     # file
     if not args.video:
