@@ -47,6 +47,7 @@ import argparse
 import os
 import platform
 import sys
+import traceback
 
 import numpy as np
 
@@ -257,9 +258,14 @@ def _build_detector(args: argparse.Namespace, source: ImageSource):
             detector = YoloV8Detector(model_path=model_path, device=device)
             print(f"[MAIN] Detector:  YoloV8Detector ({model_path})  device={device}")
             return detector
-        except ImportError:
-            print("ERROR: YoloV8Detector requires ultralytics.\n"
-                  "       Install with: pip install ultralytics\n"
+        except ImportError as e:
+            traceback.print_exc()
+            print(f"\nERROR: YoloV8Detector failed to load: {e}\n"
+                  "       Common causes:\n"
+                  "         - ultralytics not installed:  pip install ultralytics\n"
+                  "         - torch broken (numpy ABI mismatch after reinstall)\n"
+                  "         - NCNN model dir present but `ncnn` package missing:\n"
+                  "             pip install ncnn   OR   rm -rf yolov8n_ncnn_model\n"
                   "       Or omit --detector to use MockDetector.")
             sys.exit(1)
 
