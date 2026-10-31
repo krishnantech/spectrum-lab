@@ -352,6 +352,25 @@ def _build_reid(args: argparse.Namespace):
 def main() -> None:
     args = parse_args()
 
+    if args.source == "picam":
+        try:
+            # Side-effect import — load torch's bundled OpenBLAS before picamera2's
+            # transitive deps dlopen the system one. libtorch_cpu.so has an
+            # unresolved external reference to `sbgemm_` (Single-precision Bfloat16
+            # GEMM — bf16 matrix-multiply, added to OpenBLAS around 0.3.26). torch's
+            # aarch64 wheel ships that symbol in its bundled torch/lib/libopenblas;
+            # Pi OS Bookworm's system libopenblas.so.0 is 0.3.21 and does not export
+            # it. ld.so resolves each symbol against the first shared object that
+            # defines it among the libraries loaded into the process — so whichever
+            # libopenblas lands in the address space first "wins" for the entire run.
+            # Picamera2's libcamera/kms stack pulls in the system libopenblas during
+            # its import; if that happens before torch loads, torch's own libopenblas
+            # is already shadowed and the `sbgemm_` lookup fails. Importing torch
+            # first binds the symbol table to torch's bundled version up front.
+            import torch  # noqa: F401
+        except ImportError:
+            pass  # fine on dev boxes without torch; _build_* reports if actually needed
+
     source     = _build_source(args)
     detector   = _build_detector(args, source)
     tracker    = _build_tracker(args, detector)
