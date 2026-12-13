@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Juice time</title>
+<meta name="claude:search" content="A gentle counting game for young children: drag apples into a blender jar until the number on the recipe card is reached. The lid then closes on its own, each apple is counted out loud, the blender whirs and a cheer plays. Bright kitchen look with a cartoon blender and basket, similar to a smoothie-shop math game.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--wall:light-dark(#ffe39a,#1e2b3d);--wall2:light-dark(#ffd36b,#253650);--counter:light-dark(#2f8f83,#1d5b55);--counter2:light-dark(#257569,#164842);--ink:light-dark(#3a2410,#f4ead8);--card:light-dark(#fffaf0,#2b3b52);--accent:#ff6b57;--glass:rgba(200,236,255,.42);--glassEdge:light-dark(#7fb3cc,#9fd0e6);--base:light-dark(#ff6b57,#e2574a);--jc:#ef5b6b;--bw:min(34vw,50dvh);--fs:calc(var(--bw)*.193);--bd:3.2s}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:500 17px/1.4 "Baloo 2",ui-rounded,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:linear-gradient(var(--wall),var(--wall2) 70%,var(--counter) 70%,var(--counter2));touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
+@media (orientation:portrait){:root{--bw:min(56vw,38dvh)}body{background:linear-gradient(var(--wall),var(--wall2) 62%,var(--counter) 62%,var(--counter2))}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#app{height:100dvh;display:grid;grid-template-rows:auto 1fr;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;gap:16px}
+#card{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:24px;padding:6px 22px 6px 18px;box-shadow:0 6px 0 rgba(0,0,0,.12);cursor:pointer}
+#cnum{font-size:clamp(52px,10vmin,96px);font-weight:800;line-height:1;color:var(--accent);transition:transform .25s}
+#cnum.pop{transform:scale(1.3)}
+#card .ic{width:clamp(44px,8vmin,76px)}
+#cword{font-size:clamp(26px,5vmin,46px);font-weight:700}
+#shelf{flex:1;display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;align-items:flex-end;min-height:40px}
+#shelf svg{width:clamp(22px,3.6vmin,34px);animation:pop .4s ease-out}
+#gear{width:52px;height:52px;border-radius:50%;background:transparent;opacity:.45;position:relative;flex:none}
+#gear svg{width:30px}
+#gear::after{content:"";position:absolute;inset:0;border-radius:50%;border:4px solid var(--accent);transform:scale(0);opacity:0}
+#gear.hold::after{transform:scale(1);opacity:1;transition:transform 1s linear,opacity .2s}
+</style>
+<div id="app">
+<header>
+  <div id="card" role="button" aria-label="Recipe — tap to hear it again"><b id="cnum">1</b><span class="ic" id="cicon"></span><span id="cword">apple</span></div>
+  <div id="shelf" aria-label="Juices made"></div>
+  <button id="gear" aria-label="Grown-up settings (press and hold)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L14.9 3h-4l-.4 2.9a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.4 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1l.4 2.9h4l.4-2.9a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM12.9 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
+</header>
+
+<style>
+#stage{display:flex;align-items:center;justify-content:center;gap:min(7vw,72px);padding-top:3dvh}
+@media (orientation:portrait){#stage{flex-direction:column;gap:3dvh;justify-content:center}}
+.blender{position:relative;width:var(--bw);aspect-ratio:300/430;margin-top:calc(var(--bw)*.12)}
+.blender.over{filter:drop-shadow(0 0 18px var(--accent))}
+.body{position:absolute;inset:0}
+.body>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.front{pointer-events:none}
+.led{fill:#c9c9c9;transition:fill .2s}
+.blending .led{fill:#7dff6a}
+.blending .body{animation:shake .09s linear infinite}
+@keyframes shake{0%,100%{transform:none}25%{transform:translate(-1.5px,1px) rotate(-.4deg)}75%{transform:translate(1.5px,-1px) rotate(.4deg)}}
+.juice{position:absolute;left:14%;top:12.09%;width:72%;height:60%;clip-path:polygon(0 0,100% 0,86.1% 100%,13.9% 100%)}
+.juice i{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--jc);transition:height .6s ease-in}
+.juice i::before{content:"";position:absolute;left:-5%;right:-5%;top:-7px;height:14px;border-radius:50%;background:color-mix(in srgb,var(--jc),#fff 35%)}
+.blending .juice i{height:78%;transition:height calc(var(--bd)*.8) ease-in calc(var(--bd)*.15)}
+.juiced .juice i{height:78%;transition:none}
+.blade{position:absolute;left:50%;top:67.5%;width:30%;height:3%;transform:translateX(-50%);background:#8a99a8;border-radius:99px}
+.blending .blade{animation:spin .12s linear infinite}
+@keyframes spin{50%{transform:translateX(-50%) scaleX(.12)}}
+.jf{position:absolute;width:19.33%;aspect-ratio:1;transform:translate(-50%,-50%);transition:transform .25s,filter .25s;animation:drop .3s ease-out}
+.jf svg{width:100%;display:block}
+@keyframes drop{0%{transform:translate(-50%,-80%)}70%{transform:translate(-50%,-44%)}100%{transform:translate(-50%,-50%)}}
+.jf.hl{transform:translate(-50%,-50%) scale(1.32);filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 16px var(--accent));z-index:3}
+.jf .num{position:absolute;left:50%;top:-38%;transform:translateX(-50%) scale(0);background:var(--accent);color:#fff;font-weight:800;font-size:calc(var(--bw)*.1);line-height:1.15;min-width:1.5em;padding:0 .2em;text-align:center;border-radius:99px;transition:transform .25s;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.jf.counted .num{transform:translateX(-50%) scale(1)}
+.blending .jf{animation:swirl var(--bd) ease-in forwards}
+.blending .jf .num{transform:translateX(-50%) scale(0)}
+@keyframes swirl{0%{transform:translate(-50%,-50%)}35%{transform:translate(-50%,-50%) rotate(200deg) scale(.85)}100%{transform:translate(-50%,-50%) translate(var(--dx),var(--dy)) rotate(720deg) scale(0);opacity:0}}
+.juiced .jf{display:none}
+.lid{position:absolute;left:11%;top:6.2%;width:78%;height:6.6%;background:var(--base);border-radius:14px 14px 6px 6px;transform:translate(22%,-190%) rotate(16deg);transition:transform .5s cubic-bezier(.5,1.6,.5,1);box-shadow:inset 0 -5px 0 rgba(0,0,0,.15);z-index:4}
+.lid::after{content:"";position:absolute;left:40%;width:20%;top:-55%;height:60%;background:inherit;border-radius:10px 10px 0 0}
+.lid.shut{transform:none}
+.spark{position:fixed;width:22px;height:22px;pointer-events:none;z-index:40;animation:float 1.5s ease-out forwards}
+@keyframes float{0%{transform:translate(0,0) scale(.4);opacity:0}20%{opacity:1}100%{transform:translate(var(--sx),var(--sy)) scale(1.1);opacity:0}}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+</style>
+<main id="stage">
+  <div class="blender" id="blender">
+    <div class="body">
+      <svg viewBox="0 0 300 430" aria-hidden="true">
+        <path d="M250 84h22a14 14 0 0 1 14 14v146a14 14 0 0 1-14 14h-38" fill="none" stroke="var(--glassEdge)" stroke-width="14" stroke-linecap="round"/>
+        <polygon points="42,52 258,52 228,310 72,310" fill="var(--glass)"/>
+        <rect x="60" y="304" width="180" height="20" rx="7" fill="#3b4a5a"/>
+        <path d="M66 322H234L258 410a11 11 0 0 1-11 14H53a11 11 0 0 1-11-14Z" fill="var(--base)"/>
+        <path d="M66 322H234L237 334H63Z" fill="#000" opacity=".12"/>
+        <circle cx="150" cy="374" r="25" fill="#fffaf0"/><circle cx="150" cy="374" r="8" fill="#3b4a5a"/>
+        <circle class="led" cx="208" cy="374" r="7"/>
+      </svg>
+      <div class="juice"><i></i></div>
+      <div class="blade"></div>
+      <div id="fruits"></div>
+      <svg class="front" viewBox="0 0 300 430" aria-hidden="true">
+        <polygon points="42,52 258,52 228,310 72,310" fill="none" stroke="var(--glassEdge)" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M64 72 84 288" stroke="#fff" stroke-opacity=".55" stroke-width="9" stroke-linecap="round"/>
+        <path d="M80 72 86 120" stroke="#fff" stroke-opacity=".4" stroke-width="5" stroke-linecap="round"/>
+        <path d="M232 110h-14M229 150h-10M225 190h-14M221 230h-10" stroke="var(--glassEdge)" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="lid" id="lid"></div>
+  </div>
+
+<style>
+.side{display:flex;align-items:center;justify-content:center;min-width:calc(var(--fs)*3.9)}
+.basket{position:relative;width:calc(var(--fs)*3.9);padding-bottom:calc(var(--fs)*.9)}
+.pile{position:relative;z-index:3;display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--fs)*.12);padding:0 calc(var(--fs)*.2) calc(var(--fs)*.08)}
+.weave{position:absolute;left:0;right:0;bottom:0;height:calc(var(--fs)*1.25);border-radius:12px 12px calc(var(--fs)*.6) calc(var(--fs)*.6);background:repeating-linear-gradient(90deg,#c98b45 0 14px,#b4762f 14px 16px),#c98b45;box-shadow:inset 0 8px 0 #a5672a,0 6px 0 rgba(0,0,0,.15);z-index:2}
+.weave::before{content:"";position:absolute;inset:30% 0 auto;height:6px;background:#a5672a;box-shadow:0 calc(var(--fs)*.35) 0 #a5672a}
+.bf{width:var(--fs);aspect-ratio:1;touch-action:none;cursor:grab;transition:opacity .2s,filter .3s;margin-bottom:calc(var(--fs)*-.35)}
+.bf svg{width:100%;display:block;pointer-events:none}
+.bf.lift{opacity:.25}
+.bf.gone{visibility:hidden}
+.bf.off{opacity:.35;filter:grayscale(1);cursor:default}
+.ghost{position:fixed;left:0;top:0;pointer-events:none;z-index:50;will-change:transform;filter:drop-shadow(0 10px 8px rgba(0,0,0,.25))}
+.ghost svg{width:100%;display:block}
+#next{display:none;align-items:center;gap:14px;background:var(--accent);color:#fff;font-size:clamp(34px,6vmin,56px);font-weight:800;padding:14px 42px 14px 46px;border-radius:999px;box-shadow:0 8px 0 #c94634;animation:pop .45s ease-out,breathe 2.4s ease-in-out .5s infinite}
+#next svg{width:.9em}
+#next:active{transform:translateY(5px);box-shadow:0 3px 0 #c94634}
+@keyframes breathe{50%{transform:scale(1.05)}}
+#stage.done .basket{display:none}
+#stage.done #next{display:flex}
+</style>
+  <div class="side">
+    <div class="basket"><div class="pile" id="pile"></div><div class="weave"></div></div>
+    <button id="next" aria-label="Next">Next <svg viewBox="0 0 20 20" fill="currentColor"><path d="M5 2.5v15L17 10z"/></svg></button>
+  </div>
+</main>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:color-mix(in srgb,var(--wall),transparent 8%)}
+.ov[hidden]{display:none}
+#start h1{font-size:clamp(44px,9vmin,84px);line-height:1.05;margin:0 0 18px;text-align:center;font-weight:800}
+#play{display:block;margin:0 auto;width:clamp(140px,26vmin,220px);aspect-ratio:1;border-radius:50%;background:var(--accent);color:#fff;box-shadow:0 10px 0 #c94634;animation:breathe 2.4s ease-in-out infinite}
+#play svg{width:42%;margin-left:8%}
+#start p{text-align:center;opacity:.7;margin:22px 0 0}
+.panel{background:var(--card);border-radius:24px;padding:22px 24px;width:min(460px,100%);max-height:92dvh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.panel h2{margin:0 0 10px;font-size:30px;line-height:1.1}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid color-mix(in srgb,var(--ink),transparent 85%)}
+.row small{display:block;opacity:.65;line-height:1.25}
+.row input[type=range]{width:46%;accent-color:var(--accent)}
+.row input[type=checkbox]{width:28px;height:28px;accent-color:var(--accent)}
+.row select{font:inherit;font-size:18px;padding:6px 10px;border-radius:10px}
+.btn{background:color-mix(in srgb,var(--ink),transparent 88%);padding:10px 16px;border-radius:12px;min-height:44px}
+.btn.main{background:var(--accent);color:#fff;font-weight:700;width:100%;margin-top:14px;font-size:20px}
+.snd{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.snd label{cursor:pointer}
+.snd input{display:none}
+.st{font-size:14px;opacity:.7}
+</style>
+<div class="ov" id="start">
+  <div>
+    <h1>Juice time!</h1>
+    <button id="play" aria-label="Play"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M5 2.5v15L17 10z"/></svg></button>
+    <p>Turn the sound on</p>
+  </div>
+</div>
+
+<div class="ov" id="set" hidden>
+  <div class="panel" role="dialog" aria-label="Grown-up settings">
+    <h2>Grown-up settings</h2>
+    <div class="row"><span>Volume</span><input type="range" id="vol" min="0" max="1" step="0.05"></div>
+    <div class="row"><span>Highest number<small>Levels go 1, 2, 3… up to this, then mix</small></span><select id="max"></select></div>
+    <div class="row"><span>Say the recipe<small>“Put in 3 apples” at each level</small></span><input type="checkbox" id="sayr"></div>
+    <div class="row"><span>Tap also adds a fruit<small>Off = dragging only</small></span><input type="checkbox" id="tap"></div>
+    <div class="row"><span>Blender sound<small class="st" id="st-blender">Built-in</small></span><span class="snd"><label class="btn">Choose file<input type="file" accept="audio/*" data-k="blender"></label><button class="btn" data-clear="blender">Reset</button></span></div>
+    <div class="row"><span>Cheer sound<small class="st" id="st-cheer">Built-in</small></span><span class="snd"><label class="btn">Choose file<input type="file" accept="audio/*" data-k="cheer"></label><button class="btn" data-clear="cheer">Reset</button></span></div>
+    <div class="row"><span>Level <b id="lvl">1</b></span><button class="btn" id="restart">Start again from 1</button></div>
+    <button class="btn main" id="close">Done</button>
+  </div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const APPLE='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 30c-6-6-14-9-22-7-14 4-20 20-16 37 4 18 16 32 27 32 5 0 7-3 11-3s6 3 11 3c11 0 23-14 27-32 4-17-2-33-16-37-8-2-16 1-22 7z" fill="#e8322e"/><path d="M50 30c-6-6-14-9-22-7-14 4-20 20-16 37 1 5 3 10 5 14 2-24 15-38 33-44z" fill="#ff5a4a" opacity=".55"/><path d="M50 31c-1-9 1-17 6-23" stroke="#6b3e1f" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M55 21c6-10 18-12 26-8-4 9-15 13-26 8z" fill="#4caf50"/><ellipse cx="31" cy="46" rx="5" ry="10" fill="#fff" opacity=".45" transform="rotate(22 31 46)"/></svg>';
+const FRUIT={one:'apple',many:'apples',svg:APPLE,juice:'#ef5b6b'};
+const CUP='<svg viewBox="0 0 24 30"><path d="M3 6h18l-2.2 21a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8z" fill="#fff" opacity=".9"/><path d="M4.2 12h15.6l-1.6 15a1.5 1.5 0 0 1-1.5 1.3H7.3a1.5 1.5 0 0 1-1.5-1.3z" fill="#ef5b6b"/><path d="M14 6 17 1" stroke="#2f8f83" stroke-width="2" stroke-linecap="round"/></svg>';
+const STAR='<svg viewBox="0 0 24 24"><path d="M12 1.5l3 7 7.5.6-5.7 5 1.8 7.4L12 17.6 5.4 21.5 7.2 14 1.5 9.1 9 8.5z" fill="#ffd23f" stroke="#e8a400" stroke-width="1.2"/></svg>';
+// slot centres in blender viewBox units (300x430), bottom row first
+const SLOTS=[[110,272],[190,272],[92,222],[150,222],[208,222],[115,172],[185,172],[92,122],[150,122],[208,122]];
+
+let S={vol:.8,max:3,sayr:true,tap:false,level:1,cups:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem('juice-time')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('juice-time',JSON.stringify(S))}catch(e){}};
+
+const blender=$('#blender'),fruitsEl=$('#fruits'),pile=$('#pile'),lid=$('#lid'),stage=$('#stage');
+let cur={target:1,count:0,locked:true},started=false;
+
+/* ---------- sound ---------- */
+let ac=null,master=null,noise=null;const custom={blender:null,cheer:null};
+function initAudio(){
+  try{
+    ac=new (window.AudioContext||window.webkitAudioContext)();
+    master=ac.createGain();master.gain.value=S.vol;master.connect(ac.destination);
+    const len=ac.sampleRate*2,b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);let last=0;
+    for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.5}
+    noise=b;
+    const o=ac.createOscillator(),g=ac.createGain();g.gain.value=0;o.connect(g).connect(master);o.start();o.stop(ac.currentTime+.05);
+    if(ac.state==='suspended')ac.resume();
+  }catch(e){ac=null}
+}
+function env(g,t,peak,a,hold,r){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.setValueAtTime(peak,t+a+hold);g.gain.linearRampToValueAtTime(0,t+a+hold+r)}
+function tone(f,t,dur,type='sine',peak=.25,f2){
+  if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
+  if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);env(g,t,peak,.01,dur*.3,dur*.7);o.connect(g).connect(master);o.start(t);o.stop(t+dur+.05)}
+function plop(){if(ac)tone(620,ac.currentTime,.14,'sine',.35,180)}
+function clunk(){if(!ac)return;const t=ac.currentTime;tone(140,t,.18,'triangle',.4,60);
+  const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=noise;f.type='lowpass';f.frequency.value=900;env(g,t,.5,.005,.02,.12);n.connect(f).connect(g).connect(master);n.start(t);n.stop(t+.2)}
+const PENTA=[523,587,659,784,880,1047,1175,1319,1568,1760];
+function chime(i){if(ac)tone(PENTA[i%10],ac.currentTime,.5,'triangle',.18)}
+function playBuf(b,max=8){const s=ac.createBufferSource();s.buffer=b;s.connect(master);s.start();if(b.duration>max)s.stop(ac.currentTime+max);return Math.min(b.duration,max)}
+function whir(){
+  if(!ac)return 3.2;
+  if(custom.blender)return playBuf(custom.blender);
+  const t=ac.currentTime,D=3.2;
+  const n=ac.createBufferSource();n.buffer=noise;n.loop=true;
+  const bp=ac.createBiquadFilter();bp.type='bandpass';bp.Q.value=.8;bp.frequency.setValueAtTime(350,t);bp.frequency.linearRampToValueAtTime(1500,t+.6);bp.frequency.linearRampToValueAtTime(1100,t+1.3);bp.frequency.linearRampToValueAtTime(1600,t+2);bp.frequency.linearRampToValueAtTime(300,t+D);
+  const ng=ac.createGain();env(ng,t,.6,.5,D-1.1,.6);
+  const o=ac.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(35,t);o.frequency.exponentialRampToValueAtTime(118,t+.6);o.frequency.linearRampToValueAtTime(96,t+1.3);o.frequency.linearRampToValueAtTime(122,t+2);o.frequency.setValueAtTime(122,t+D-.6);o.frequency.exponentialRampToValueAtTime(28,t+D);
+  const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=750;
+  const og=ac.createGain();env(og,t,.24,.4,D-1,.6);
+  const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=11;lg.gain.value=.05;l.connect(lg).connect(og.gain);
+  n.connect(bp).connect(ng).connect(master);o.connect(lp).connect(og).connect(master);
+  [n,o,l].forEach(x=>{x.start(t);x.stop(t+D+.1)});
+  return D;
+}
+function cheer(){
+  if(ac&&custom.cheer){playBuf(custom.cheer,5);return}
+  if(ac){const t=ac.currentTime;[523,659,784,1047].forEach((f,i)=>tone(f,t+i*.11,.6,'triangle',.16))}
+  say(['Yaaay!','Hooray!','Yeaaah!'][Math.floor(Math.random()*3)],{pitch:2,rate:1.05});
+}
+
+/* ---------- speech ---------- */
+let voice=null;
+function pickVoice(){try{const v=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang));voice=v.find(x=>/samantha|karen|moira|google us/i.test(x.name))||v.find(x=>x.localService)||v[0]||null}catch(e){}}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function say(text,{pitch=1.15,rate=.85}={}){
+  return new Promise(res=>{
+    if(!('speechSynthesis' in window)||S.vol===0){setTimeout(res,500);return}
+    let done=false;const fin=()=>{if(!done){done=true;res()}};
+    try{const u=new SpeechSynthesisUtterance(text);u.pitch=pitch;u.rate=rate;u.volume=S.vol;if(voice)u.voice=voice;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(e){}
+    setTimeout(fin,2600);
+  });
+}
+
+/* ---------- level flow ---------- */
+const word=n=>n===1?FRUIT.one:FRUIT.many;
+function targetFor(level){return level<=S.max?level:1+Math.floor(Math.random()*S.max)}
+function renderShelf(){$('#shelf').innerHTML=Array(Math.min(S.cups,14)).fill(CUP).join('')}
+function sayRecipe(){if(started)say(`Put in ${cur.target} ${word(cur.target)}`)}
+function startLevel(){
+  const t=targetFor(S.level);
+  cur={target:t,count:0,locked:false};
+  document.documentElement.style.setProperty('--jc',FRUIT.juice);
+  $('#cnum').textContent=t;$('#cword').textContent=word(t);
+  const supply=Math.min(12,Math.max(t+2,5));
+  pile.innerHTML=Array(supply).fill(0).map((_,i)=>`<div class="bf" data-i="${i}">${FRUIT.svg}</div>`).join('');
+  fruitsEl.innerHTML='';
+  blender.classList.remove('blending','juiced');lid.classList.remove('shut');stage.classList.remove('done');
+  if(S.sayr)setTimeout(sayRecipe,350);
+}
+function addToJar(fromRect){
+  const i=cur.count++,[x,y]=SLOTS[i];
+  const f=document.createElement('div');f.className='jf';
+  f.style.left=x/3+'%';f.style.top=y/4.3+'%';
+  f.style.setProperty('--dx',((150-x)/58*100)+'%');f.style.setProperty('--dy',((262-y)/58*100)+'%');
+  f.innerHTML=FRUIT.svg+'<span class="num"></span>';
+  fruitsEl.appendChild(f);plop();
+  if(cur.count===cur.target)finish();
+}
+function slotRect(i){const r=blender.getBoundingClientRect(),[x,y]=SLOTS[i],s=r.width*58/300;return{x:r.left+x/300*r.width-s/2,y:r.top+y/430*r.height-s/2,s}}
+async function finish(){
+  cur.locked=true;
+  pile.querySelectorAll('.bf:not(.gone)').forEach(a=>a.classList.add('off'));
+  await wait(350);
+  lid.classList.add('shut');clunk();
+  await wait(700);
+  const fs=[...fruitsEl.children];
+  for(let i=0;i<fs.length;i++){
+    const f=fs[i];f.querySelector('.num').textContent=i+1;f.classList.add('hl','counted');chime(i);
+    if(i===fs.length-1){$('#cnum').classList.add('pop')}
+    await Promise.all([say(String(i+1),{rate:.8}),wait(850)]);
+    f.classList.remove('hl');
+  }
+  $('#cnum').classList.remove('pop');
+  await wait(350);
+  const d=whir();
+  document.documentElement.style.setProperty('--bd',d+'s');
+  blender.classList.add('blending');
+  await wait(d*1000);
+  blender.classList.remove('blending');blender.classList.add('juiced');
+  cheer();sparkle();
+  S.cups++;S.level++;save();renderShelf();
+  await wait(1100);
+  stage.classList.add('done');
+}
+function sparkle(){
+  const r=blender.getBoundingClientRect();
+  for(let i=0;i<12;i++){
+    const s=document.createElement('div');s.className='spark';s.innerHTML=STAR;
+    s.style.left=(r.left+r.width*(.2+Math.random()*.6))+'px';s.style.top=(r.top+r.height*.1)+'px';
+    s.style.setProperty('--sx',(Math.random()*160-80)+'px');s.style.setProperty('--sy',(-60-Math.random()*120)+'px');
+    s.style.animationDelay=(i*.06)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2400);
+  }
+}
+
+/* ---------- dragging ---------- */
+let drag=null;
+function overJar(x,y){const r=blender.getBoundingClientRect();return x>r.left-r.width*.08&&x<r.right+r.width*.08&&y>r.top-r.height*.15&&y<r.top+r.height*.76}
+function placeGhost(x,y,sc=1){drag.g.style.transform=`translate(${x}px,${y}px) scale(${sc})`}
+pile.addEventListener('pointerdown',e=>{
+  const el=e.target.closest('.bf');
+  if(!started||drag||!el||cur.locked||el.classList.contains('off')||el.classList.contains('gone'))return;
+  e.preventDefault();
+  const r=el.getBoundingClientRect(),g=document.createElement('div');
+  g.className='ghost';g.innerHTML=FRUIT.svg;g.style.width=r.width+'px';g.style.height=r.width+'px';document.body.appendChild(g);
+  drag={el,g,r,ox:e.clientX-r.left,oy:e.clientY-r.top,sx:e.clientX,sy:e.clientY,id:e.pointerId,moved:false};
+  el.classList.add('lift');placeGhost(e.clientX-drag.ox,e.clientY-drag.oy,1.1);
+});
+window.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>8)drag.moved=true;
+  placeGhost(e.clientX-drag.ox,e.clientY-drag.oy,1.1);
+  blender.classList.toggle('over',overJar(e.clientX,e.clientY));
+},{passive:true});
+function endDrag(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  const d=drag;drag=null;blender.classList.remove('over');
+  const ok=!cur.locked&&cur.count<cur.target&&(e.type==='pointerup')&&(overJar(e.clientX,e.clientY)||(!d.moved&&S.tap));
+  d.g.style.transition='transform .3s ease-out';
+  if(ok){
+    const s=slotRect(cur.count);d.el.classList.remove('lift');d.el.classList.add('gone');
+    d.g.style.transform=`translate(${s.x}px,${s.y-s.s*.6}px) scale(${s.s/d.r.width})`;
+    cur.locked=true;
+    setTimeout(()=>{d.g.remove();cur.locked=false;addToJar()},300);
+  }else{
+    d.g.style.transform=`translate(${d.r.left}px,${d.r.top}px) scale(1)`;
+    setTimeout(()=>{d.g.remove();d.el.classList.remove('lift')},320);
+  }
+}
+window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',endDrag);
+
+/* ---------- start, card, next ---------- */
+$('#cicon').innerHTML=FRUIT.svg;
+$('#play').addEventListener('click',()=>{
+  initAudio();
+  try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}
+  $('#start').hidden=true;started=true;loadSounds();startLevel();
+});
+$('#card').addEventListener('click',sayRecipe);
+$('#next').addEventListener('click',()=>{if(ac&&ac.state==='suspended')ac.resume();startLevel()});
+renderShelf();
+$('#cnum').textContent=targetFor(S.level);
+
+/* ---------- grown-up settings ---------- */
+const gear=$('#gear');let holdT=null;
+gear.addEventListener('pointerdown',()=>{gear.classList.add('hold');holdT=setTimeout(openSet,1000)});
+['pointerup','pointerleave','pointercancel'].forEach(t=>gear.addEventListener(t,()=>{gear.classList.remove('hold');clearTimeout(holdT)}));
+gear.addEventListener('keydown',e=>{if(e.key==='Enter')openSet()});
+$('#max').innerHTML=Array(10).fill(0).map((_,i)=>`<option>${i+1}</option>`).join('');
+function openSet(){gear.classList.remove('hold');$('#vol').value=S.vol;$('#max').value=S.max;$('#sayr').checked=S.sayr;$('#tap').checked=S.tap;$('#lvl').textContent=S.level;$('#set').hidden=false}
+$('#vol').addEventListener('input',e=>{S.vol=+e.target.value;if(master)master.gain.value=S.vol;save()});
+$('#max').addEventListener('change',e=>{S.max=+e.target.value;save()});
+$('#sayr').addEventListener('change',e=>{S.sayr=e.target.checked;save()});
+$('#tap').addEventListener('change',e=>{S.tap=e.target.checked;save()});
+$('#restart').addEventListener('click',()=>{S.level=1;S.cups=0;save();renderShelf();$('#lvl').textContent=1;if(started&&!cur.locked)startLevel();else $('#cnum').textContent=1});
+$('#close').addEventListener('click',()=>{$('#set').hidden=true;if(started&&cur.count===0&&!cur.locked)startLevel()});
+
+/* custom sounds kept in this browser (IndexedDB) */
+function idb(){return new Promise((res,rej)=>{try{const q=indexedDB.open('juice-time',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}})}
+async function dbPut(k,v){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('s','readwrite');v==null?t.objectStore('s').delete(k):t.objectStore('s').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+async function dbGet(k){const db=await idb();return new Promise((res,rej)=>{const q=db.transaction('s').objectStore('s').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+function decode(buf){return new Promise((res,rej)=>{try{const p=ac.decodeAudioData(buf.slice(0),res,rej);if(p&&p.then)p.then(res,rej)}catch(e){rej(e)}})}
+function status(k,t){$('#st-'+k).textContent=t}
+async function loadSounds(){for(const k of ['blender','cheer']){try{const v=await dbGet(k);if(v&&ac){custom[k]=await decode(v.buf);status(k,v.name)}}catch(e){}}}
+document.querySelectorAll('.snd input').forEach(inp=>inp.addEventListener('change',async()=>{
+  const k=inp.dataset.k,f=inp.files[0];if(!f)return;
+  try{if(!ac)initAudio();const buf=await f.arrayBuffer();custom[k]=await decode(buf);status(k,f.name);playBuf(custom[k],3);try{await dbPut(k,{buf,name:f.name})}catch(e){status(k,f.name+' (this visit only)')}}
+  catch(e){status(k,'Couldn’t read that file')}
+  inp.value='';
+}));
+document.querySelectorAll('[data-clear]').forEach(b=>b.addEventListener('click',async()=>{const k=b.dataset.clear;custom[k]=null;status(k,'Built-in');try{await dbPut(k,null)}catch(e){}}));
+(async()=>{for(const k of ['blender','cheer']){try{const v=await dbGet(k);if(v)status(k,v.name)}catch(e){}}})();
+}
+</script>
+</body>
+</html>
