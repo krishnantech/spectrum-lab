@@ -149,6 +149,7 @@ header{display:flex;align-items:center;gap:16px}
 .row input[type=range]{width:46%;accent-color:var(--accent)}
 .row input[type=checkbox]{width:28px;height:28px;accent-color:var(--accent)}
 .row select{font:inherit;font-size:18px;padding:6px 10px;border-radius:10px}
+#voice{max-width:55%}
 .btn{background:color-mix(in srgb,var(--ink),transparent 88%);padding:10px 16px;border-radius:12px;min-height:44px}
 .btn.main{background:var(--accent);color:#fff;font-weight:700;width:100%;margin-top:14px;font-size:20px}
 .snd{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
@@ -170,6 +171,7 @@ header{display:flex;align-items:center;gap:16px}
     <div class="row"><span>Volume</span><input type="range" id="vol" min="0" max="1" step="0.05"></div>
     <div class="row"><span>Highest number<small>Levels go 1, 2, 3… up to this, then mix</small></span><select id="max"></select></div>
     <div class="row"><span>Say the recipe<small>“Put in 3 apples” at each level</small></span><input type="checkbox" id="sayr"></div>
+    <div class="row"><span>Voice<small>From this device, so it can differ between devices</small></span><select id="voice"><option value="">Automatic</option></select></div>
     <div class="row"><span>Tap also adds a fruit<small>Off = dragging only</small></span><input type="checkbox" id="tap"></div>
     <div class="row"><span>Blender sound<small class="st" id="st-blender">Built-in</small></span><span class="snd"><label class="btn">Choose file<input type="file" accept="audio/*" data-k="blender"></label><button class="btn" data-clear="blender">Reset</button></span></div>
     <div class="row"><span>Cheer sound<small class="st" id="st-cheer">Built-in</small></span><span class="snd"><label class="btn">Choose file<input type="file" accept="audio/*" data-k="cheer"></label><button class="btn" data-clear="cheer">Reset</button></span></div>
@@ -189,7 +191,7 @@ const STAR='<svg viewBox="0 0 24 24"><path d="M12 1.5l3 7 7.5.6-5.7 5 1.8 7.4L12
 // slot centres in blender viewBox units (300x430), bottom row first
 const SLOTS=[[110,272],[190,272],[92,222],[150,222],[208,222],[115,172],[185,172],[92,122],[150,122],[208,122]];
 
-let S={vol:.8,max:3,sayr:true,tap:false,level:1,cups:0};
+let S={vol:.8,max:3,sayr:true,tap:false,voice:'',level:1,cups:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem('juice-time')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('juice-time',JSON.stringify(S))}catch(e){}};
 
@@ -197,7 +199,7 @@ const blender=$('#blender'),fruitsEl=$('#fruits'),pile=$('#pile'),lid=$('#lid'),
 let cur={target:1,count:0,locked:true},started=false;
 
 /* ---------- sound ---------- */
-let ac=null,master=null,noise=null;const custom={blender:null,cheer:null};
+let ac=null,master=null,noise=null,white=null;const custom={blender:null,cheer:null};
 function initAudio(){
   try{
     ac=new (window.AudioContext||window.webkitAudioContext)();
@@ -205,6 +207,10 @@ function initAudio(){
     const len=ac.sampleRate*2,b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);let last=0;
     for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.5}
     noise=b;
+    // white noise too: brown noise is almost all bass, which phone speakers can't play
+    const w=ac.createBuffer(1,len,ac.sampleRate),wd=w.getChannelData(0);
+    for(let i=0;i<len;i++)wd[i]=Math.random()*2-1;
+    white=w;
     const o=ac.createOscillator(),g=ac.createGain();g.gain.value=0;o.connect(g).connect(master);o.start();o.stop(ac.currentTime+.05);
     if(ac.state==='suspended')ac.resume();
   }catch(e){ac=null}
@@ -214,24 +220,39 @@ function tone(f,t,dur,type='sine',peak=.25,f2){
   if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
   if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);env(g,t,peak,.01,dur*.3,dur*.7);o.connect(g).connect(master);o.start(t);o.stop(t+dur+.05)}
 function plop(){if(ac)tone(620,ac.currentTime,.14,'sine',.35,180)}
-function clunk(){if(!ac)return;const t=ac.currentTime;tone(140,t,.18,'triangle',.4,60);
-  const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=noise;f.type='lowpass';f.frequency.value=900;env(g,t,.5,.005,.02,.12);n.connect(f).connect(g).connect(master);n.start(t);n.stop(t+.2)}
+// Android can suspend the audio context while text-to-speech is talking
+function wake(){if(ac&&ac.state!=='running')try{ac.resume()}catch(e){}}
+function clunk(){if(!ac)return;wake();const t=ac.currentTime;tone(140,t,.18,'triangle',.25,60);tone(320,t,.14,'triangle',.25,120);
+  const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=white;f.type='lowpass';f.frequency.value=2200;env(g,t,.3,.005,.02,.1);n.connect(f).connect(g).connect(master);n.start(t);n.stop(t+.2)}
 const PENTA=[523,587,659,784,880,1047,1175,1319,1568,1760];
 function chime(i){if(ac)tone(PENTA[i%10],ac.currentTime,.5,'triangle',.18)}
-function playBuf(b,max=8){const s=ac.createBufferSource();s.buffer=b;s.connect(master);s.start();if(b.duration>max)s.stop(ac.currentTime+max);return Math.min(b.duration,max)}
+function playBuf(b,max=8){wake();const s=ac.createBufferSource();s.buffer=b;s.connect(master);s.start();if(b.duration>max)s.stop(ac.currentTime+max);return Math.min(b.duration,max)}
 function whir(){
   if(!ac)return 3.2;
   if(custom.blender)return playBuf(custom.blender);
+  wake();
   const t=ac.currentTime,D=3.2;
+  // speed curve shared by every layer: spin up, wobble as the fruit breaks up, spin down
+  const curve=(p,lo,hi,mid,top,end)=>{p.setValueAtTime(lo,t);p.exponentialRampToValueAtTime(hi,t+.6);p.linearRampToValueAtTime(mid,t+1.3);p.linearRampToValueAtTime(top,t+2);p.setValueAtTime(top,t+D-.6);p.exponentialRampToValueAtTime(end,t+D)};
+  // low rumble: the body you hear on PC speakers and headphones
   const n=ac.createBufferSource();n.buffer=noise;n.loop=true;
-  const bp=ac.createBiquadFilter();bp.type='bandpass';bp.Q.value=.8;bp.frequency.setValueAtTime(350,t);bp.frequency.linearRampToValueAtTime(1500,t+.6);bp.frequency.linearRampToValueAtTime(1100,t+1.3);bp.frequency.linearRampToValueAtTime(1600,t+2);bp.frequency.linearRampToValueAtTime(300,t+D);
-  const ng=ac.createGain();env(ng,t,.6,.5,D-1.1,.6);
-  const o=ac.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(35,t);o.frequency.exponentialRampToValueAtTime(118,t+.6);o.frequency.linearRampToValueAtTime(96,t+1.3);o.frequency.linearRampToValueAtTime(122,t+2);o.frequency.setValueAtTime(122,t+D-.6);o.frequency.exponentialRampToValueAtTime(28,t+D);
+  const bp=ac.createBiquadFilter();bp.type='bandpass';bp.Q.value=.8;curve(bp.frequency,350,1500,1100,1600,300);
+  const ng=ac.createGain();env(ng,t,.35,.5,D-1.1,.6);
+  const o=ac.createOscillator();o.type='sawtooth';curve(o.frequency,35,118,96,122,28);
   const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=750;
-  const og=ac.createGain();env(og,t,.24,.4,D-1,.6);
-  const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=11;lg.gain.value=.05;l.connect(lg).connect(og.gain);
+  const og=ac.createGain();env(og,t,.14,.4,D-1,.6);
+  // motor whine and blade hiss in the mid range, so phone speakers play it too
+  const m=ac.createOscillator();m.type='sawtooth';curve(m.frequency,70,300,260,320,55);
+  const mlp=ac.createBiquadFilter();mlp.type='lowpass';mlp.frequency.value=2200;
+  const mg=ac.createGain();env(mg,t,.09,.4,D-1,.6);
+  const h=ac.createBufferSource();h.buffer=white;h.loop=true;
+  const hbp=ac.createBiquadFilter();hbp.type='bandpass';hbp.Q.value=.9;curve(hbp.frequency,500,1800,1500,2000,400);
+  const hg=ac.createGain();env(hg,t,.22,.5,D-1.1,.6);
+  // gentle wobble on the motor
+  const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=11;lg.gain.value=.03;l.connect(lg);lg.connect(og.gain);lg.connect(mg.gain);
   n.connect(bp).connect(ng).connect(master);o.connect(lp).connect(og).connect(master);
-  [n,o,l].forEach(x=>{x.start(t);x.stop(t+D+.1)});
+  m.connect(mlp).connect(mg).connect(master);h.connect(hbp).connect(hg).connect(master);
+  [n,o,m,h,l].forEach(x=>{x.start(t);x.stop(t+D+.1)});
   return D;
 }
 function cheer(){
@@ -241,8 +262,25 @@ function cheer(){
 }
 
 /* ---------- speech ---------- */
+// Speech uses the device's own voices, so the voice can differ between devices.
+// Automatic picks a friendly female English voice where one is known by name.
+// Order: Apple, Chrome desktop, Edge / Windows natural, Windows built-in.
 let voice=null;
-function pickVoice(){try{const v=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang));voice=v.find(x=>/samantha|karen|moira|google us/i.test(x.name))||v.find(x=>x.localService)||v[0]||null}catch(e){}}
+const PREF=[/samantha/i,/google us english/i,/\baria\b/i,/\bjenny\b/i,/\bzira\b/i,/karen|moira|tessa|serena|google uk english female/i];
+function enVoices(){try{return speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang))}catch(e){return[]}}
+function pickVoice(){
+  const v=enVoices();
+  voice=(S.voice&&v.find(x=>x.name===S.voice))||null;
+  for(const re of PREF){if(voice)break;voice=v.find(x=>re.test(x.name))||null}
+  // otherwise (e.g. Android) the device's default English voice
+  voice=voice||v.find(x=>x.default)||v.find(x=>x.localService)||v[0]||null;
+  fillVoices();
+}
+function fillVoices(){
+  const sel=document.getElementById('voice');if(!sel)return;
+  sel.innerHTML='<option value="">Automatic</option>'+enVoices().map(x=>`<option>${x.name.replace(/</g,'&lt;')}</option>`).join('');
+  sel.value=S.voice&&enVoices().some(x=>x.name===S.voice)?S.voice:'';
+}
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 function say(text,{pitch=1.15,rate=.85}={}){
   return new Promise(res=>{
@@ -382,10 +420,11 @@ function endHold(){
 ['pointerup','pointerleave','pointercancel','lostpointercapture'].forEach(t=>gear.addEventListener(t,endHold));
 gear.addEventListener('keydown',e=>{if(e.key==='Enter')openSet()});
 $('#max').innerHTML=Array(10).fill(0).map((_,i)=>`<option>${i+1}</option>`).join('');
-function openSet(){gear.classList.remove('hold');$('#vol').value=S.vol;$('#max').value=S.max;$('#sayr').checked=S.sayr;$('#tap').checked=S.tap;$('#lvl').textContent=S.level;$('#set').hidden=false}
+function openSet(){gear.classList.remove('hold');$('#vol').value=S.vol;$('#max').value=S.max;$('#sayr').checked=S.sayr;$('#tap').checked=S.tap;fillVoices();$('#lvl').textContent=S.level;$('#set').hidden=false}
 $('#vol').addEventListener('input',e=>{S.vol=+e.target.value;if(master)master.gain.value=S.vol;save()});
 $('#max').addEventListener('change',e=>{S.max=+e.target.value;save()});
 $('#sayr').addEventListener('change',e=>{S.sayr=e.target.checked;save()});
+$('#voice').addEventListener('change',e=>{S.voice=e.target.value;save();pickVoice();try{speechSynthesis.cancel()}catch(_){}say('1, 2, 3')});
 $('#tap').addEventListener('change',e=>{S.tap=e.target.checked;save()});
 $('#restart').addEventListener('click',()=>{S.level=1;S.cups=0;save();renderShelf();$('#lvl').textContent=1;if(started&&!cur.locked)startLevel();else $('#cnum').textContent=1});
 $('#close').addEventListener('click',()=>{$('#set').hidden=true;if(started&&cur.count===0&&!cur.locked)startLevel()});

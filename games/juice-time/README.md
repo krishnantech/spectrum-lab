@@ -38,6 +38,7 @@ Press and **hold** the small gear in the top-right corner for 1 second. A quick 
 | Volume | Master volume for sounds and speech |
 | Highest number | Levels go up to this (1–10), then mix |
 | Say the recipe | Reads "Put in 3 apples" at the start of each level |
+| Voice | Automatic, or any English voice on this device (plays "1, 2, 3" to preview) |
 | Tap also adds a fruit | Off = dragging only |
 | Blender sound / Cheer sound | Replace the built-in sounds with your own audio file (for example a recording of your real blender) |
 | Start again from 1 | Resets the level and the juice-cup shelf |
@@ -46,8 +47,9 @@ Settings, progress and custom sounds are saved only in that browser on that devi
 
 ## Sounds
 
-- **Blender:** synthesized live with the Web Audio API (motor hum, noise and spin-up / spin-down).
+- **Blender:** synthesized live with the Web Audio API (motor hum, noise and spin-up / spin-down). It has a low rumble for computer speakers plus a mid-range motor whine and hiss, because phone speakers can't play bass.
 - **Counting and cheer:** the device's built-in text-to-speech. The cheer uses a high pitch, so it sounds cartoonish rather than like real children.
+- **The voice differs between devices.** Browsers can only use voices installed on the device. *Automatic* picks a female English voice where it recognises one (Samantha on Apple, Google US English in Chrome, Aria / Jenny / Zira on Windows), otherwise the device default. Choose a specific one under **Voice** in the grown-up settings.
 - For the most familiar experience, load your own recordings in the grown-up settings.
 
 ## Run it locally / host it
