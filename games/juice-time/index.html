@@ -32,8 +32,10 @@ header{display:flex;align-items:center;gap:16px}
 #cword{font-size:clamp(26px,5vmin,46px);font-weight:700}
 #shelf{flex:1;display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;align-items:flex-end;min-height:40px}
 #shelf svg{width:clamp(22px,3.6vmin,34px);animation:pop .4s ease-out}
-#gear{width:52px;height:52px;border-radius:50%;background:transparent;opacity:.45;position:relative;flex:none}
-#gear svg{width:30px}
+#gear{width:52px;height:52px;border-radius:50%;background:transparent;position:relative;flex:none;touch-action:none}
+#gear svg{width:30px;opacity:.45}
+#ghint{position:absolute;right:0;top:calc(100% + 6px);white-space:nowrap;background:var(--card);color:var(--ink);font-size:15px;line-height:1.2;padding:6px 12px;border-radius:12px;box-shadow:0 4px 0 rgba(0,0,0,.12);opacity:0;transition:opacity .2s;pointer-events:none;z-index:5}
+#ghint.show{opacity:1}
 #gear::after{content:"";position:absolute;inset:0;border-radius:50%;border:4px solid var(--accent);transform:scale(0);opacity:0}
 #gear.hold::after{transform:scale(1);opacity:1;transition:transform 1s linear,opacity .2s}
 </style>
@@ -41,7 +43,7 @@ header{display:flex;align-items:center;gap:16px}
 <header>
   <div id="card" role="button" aria-label="Recipe — tap to hear it again"><b id="cnum">1</b><span class="ic" id="cicon"></span><span id="cword">apple</span></div>
   <div id="shelf" aria-label="Juices made"></div>
-  <button id="gear" aria-label="Grown-up settings (press and hold)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L14.9 3h-4l-.4 2.9a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.4 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1l.4 2.9h4l.4-2.9a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM12.9 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
+  <button id="gear" aria-label="Grown-up settings (press and hold)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L14.9 3h-4l-.4 2.9a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.4 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1l.4 2.9h4l.4-2.9a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM12.9 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg><span id="ghint" aria-hidden="true">Hold to open settings</span></button>
 </header>
 
 <style>
@@ -74,7 +76,7 @@ header{display:flex;align-items:center;gap:16px}
 .blending .jf .num{transform:translateX(-50%) scale(0)}
 @keyframes swirl{0%{transform:translate(-50%,-50%)}35%{transform:translate(-50%,-50%) rotate(200deg) scale(.85)}100%{transform:translate(-50%,-50%) translate(var(--dx),var(--dy)) rotate(720deg) scale(0);opacity:0}}
 .juiced .jf{display:none}
-.lid{position:absolute;left:11%;top:6.2%;width:78%;height:6.6%;background:var(--base);border-radius:14px 14px 6px 6px;transform:translate(22%,-190%) rotate(16deg);transition:transform .5s cubic-bezier(.5,1.6,.5,1);box-shadow:inset 0 -5px 0 rgba(0,0,0,.15);z-index:4}
+.lid{position:absolute;left:11%;top:6.2%;width:78%;height:6.6%;background:var(--base);border-radius:14px 14px 6px 6px;transform:translate(-22%,-190%) rotate(-16deg);transition:transform .5s cubic-bezier(.5,1.6,.5,1);box-shadow:inset 0 -5px 0 rgba(0,0,0,.15);z-index:4}
 .lid::after{content:"";position:absolute;left:40%;width:20%;top:-55%;height:60%;background:inherit;border-radius:10px 10px 0 0}
 .lid.shut{transform:none}
 .spark{position:fixed;width:22px;height:22px;pointer-events:none;z-index:40;animation:float 1.5s ease-out forwards}
@@ -361,9 +363,23 @@ renderShelf();
 $('#cnum').textContent=targetFor(S.level);
 
 /* ---------- grown-up settings ---------- */
-const gear=$('#gear');let holdT=null;
-gear.addEventListener('pointerdown',()=>{gear.classList.add('hold');holdT=setTimeout(openSet,1000)});
-['pointerup','pointerleave','pointercancel'].forEach(t=>gear.addEventListener(t,()=>{gear.classList.remove('hold');clearTimeout(holdT)}));
+const gear=$('#gear'),ghint=$('#ghint');let holdT=null,hintT=null;
+// long-press would otherwise open the context menu (Android) and cancel the hold
+gear.addEventListener('contextmenu',e=>e.preventDefault());
+gear.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  try{gear.setPointerCapture(e.pointerId)}catch(_){} // a drifting finger keeps the hold
+  gear.classList.add('hold');ghint.classList.remove('show');
+  clearTimeout(holdT);holdT=setTimeout(()=>{holdT=null;openSet()},1000);
+});
+// released too early: explain instead of doing nothing
+function endHold(){
+  gear.classList.remove('hold');
+  if(!holdT)return;
+  clearTimeout(holdT);holdT=null;
+  ghint.classList.add('show');clearTimeout(hintT);hintT=setTimeout(()=>ghint.classList.remove('show'),2200);
+}
+['pointerup','pointerleave','pointercancel','lostpointercapture'].forEach(t=>gear.addEventListener(t,endHold));
 gear.addEventListener('keydown',e=>{if(e.key==='Enter')openSet()});
 $('#max').innerHTML=Array(10).fill(0).map((_,i)=>`<option>${i+1}</option>`).join('');
 function openSet(){gear.classList.remove('hold');$('#vol').value=S.vol;$('#max').value=S.max;$('#sayr').checked=S.sayr;$('#tap').checked=S.tap;$('#lvl').textContent=S.level;$('#set').hidden=false}
