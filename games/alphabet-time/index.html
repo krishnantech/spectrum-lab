@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ABC trace</title>
+<title>Alphabet time</title>
 <meta name="claude:search" content="A gentle alphabet game for young children: trace each big letter A to Z with a finger, then pick the picture that starts with that letter from two choices (for example A: Apple or Banana). It can't be lost: going off the letter does nothing, and a wrong picture just says its name.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -147,7 +147,7 @@ header{display:flex;align-items:center;gap:10px}
 </style>
 <div class="ov" id="start">
   <div>
-    <h1><b>A</b> <b style="color:#4f9dff">B</b> <b style="color:#2fb36b">C</b><br>trace</h1>
+    <h1><b>A</b> <b style="color:#4f9dff">B</b> <b style="color:#2fb36b">C</b><br>Alphabet time!</h1>
     <button class="bigbtn" id="play" aria-label="Play"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M5 2.5v15L17 10z"/></svg></button>
     <p>Turn the sound on</p>
   </div>
@@ -251,8 +251,8 @@ const STAR='<svg viewBox="0 0 24 24"><path d="M12 1.5l3 7 7.5.6-5.7 5 1.8 7.4L12
 
 /* ---------- saved settings & progress (this browser only) ---------- */
 let S={vol:.8,voice:'',sayq:true,order:true,demo:true,help:30,auto:true,idx:0,done:[]};
-try{Object.assign(S,JSON.parse(localStorage.getItem('abc-trace')||'{}'))}catch(e){}
-const save=()=>{try{localStorage.setItem('abc-trace',JSON.stringify(S))}catch(e){}};
+try{Object.assign(S,JSON.parse(localStorage.getItem('alphabet-time')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('alphabet-time',JSON.stringify(S))}catch(e){}};
 
 const stage=$('#stage'),board=$('#board'),bodyG=board.querySelector('.body'),guideG=board.querySelector('.guide'),inkG=board.querySelector('.ink'),marks=$('#marks'),comet=$('#comet'),tipEl=$('#tip');
 let started=false,letter='A',prompt='';

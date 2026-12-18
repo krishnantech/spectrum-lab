@@ -1,11 +1,11 @@
-# ABC trace
+# Alphabet time
 
-A gentle alphabet game for young children who like tracing on a screen. Each letter from A to Z has two steps:
+A gentle alphabet-learning game for young children who like tracing on a screen. It is a companion to [Juice time](../juice-time/), which teaches counting. Each letter from A to Z has two steps:
 
 1. **Trace it.** A big letter fills the screen with a dotted line down the middle. The child follows it with a finger and coloured ink fills in behind.
 2. **Match it.** The letter the child just traced sits on the left. On the right are two pictures, one above the other, each with its name, for example **A**pple and **B**anana. The first letter of each name is a capital and in bold, so it can be matched by eye. Tapping the picture that starts with the letter moves on to the next letter.
 
-It runs in any modern browser and is made for iPad / touch screens. It's a single HTML file with no build step and no dependencies, like [Juice time](../juice-time/).
+It runs in any modern browser and is made for iPad / touch screens. It's a single HTML file with no build step and no dependencies.
 
 ## Why it's built this way
 
@@ -67,7 +67,7 @@ Speech uses the device's built-in text-to-speech, so the voice differs between d
 ## Run it locally / host it
 
 - **Locally:** download `index.html` and open it in Chrome, Edge, Safari or Firefox.
-- **GitHub Pages:** repo **Settings → Pages → Deploy from a branch → `main` / root**. The game is then at `https://<your-username>.github.io/<repo-name>/games/abc-trace/`.
+- **GitHub Pages:** repo **Settings → Pages → Deploy from a branch → `main` / root**. The game is then at `https://<your-username>.github.io/<repo-name>/games/alphabet-time/`.
 
 ## Ideas / roadmap
 
