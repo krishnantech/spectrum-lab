@@ -14,7 +14,7 @@ The game can't be lost, and a child can't make a mistake. Success comes only fro
 - An apple dropped anywhere other than the jar floats back to the basket. No penalty.
 - When the jar holds the right number of apples, the leftover apples grey out and can't be added. Over-filling is impossible.
 - There's no "blend" button to press too early. The lid closes by itself, then each apple lights up and is counted out loud ("1", "2", "3").
-- After the count, the blender runs and the apples turn into smooth juice, then a cheer plays. A juice cup is added to the shelf.
+- After the count, the blender runs and the apples turn into smooth juice, then a cheer plays. The juice count in the top-right corner goes up by one.
 - A big **Next** button starts the next level.
 
 Levels go 1, 2, 3… up to a chosen maximum, then mix randomly within that range. The visuals are calm: no flashing and no sudden loud sounds.
@@ -41,7 +41,7 @@ Press and **hold** the small gear in the top-right corner for 1 second. A quick 
 | Voice | Automatic, or any English voice on this device (plays "1, 2, 3" to preview) |
 | Tap also adds a fruit | Off = dragging only |
 | Blender sound / Cheer sound | Replace the built-in sounds with your own audio file (for example a recording of your real blender) |
-| Start again from 1 | Resets the level and the juice-cup shelf |
+| Start again from 1 | Resets the level and the juice count |
 
 Settings, progress and custom sounds are saved only in that browser on that device (localStorage / IndexedDB). Nothing is uploaded anywhere.
 
