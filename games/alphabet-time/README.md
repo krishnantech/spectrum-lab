@@ -62,7 +62,9 @@ The other picture on each match screen is taken at random from another letter, s
 
 ## Speech
 
-Speech uses the device's built-in text-to-speech, so the voice differs between devices. *Automatic* picks a female English voice where it recognises one (Samantha on Apple, Google US English in Chrome, Aria / Jenny / Zira on Windows), otherwise the device default. Letters are always spoken at the end of a sentence ("Which one starts with A?"), because some voices read a lone "A" in the middle of a sentence as the word "a".
+Speech uses the device's built-in text-to-speech, so the voice differs between devices. *Automatic* picks the most natural-sounding English voice on the device: a neural "Natural" voice in Microsoft Edge, a downloaded "Enhanced" or "Premium" voice on Apple devices, Google's voice in Chrome, otherwise a friendly female voice such as Samantha or Zira. Apple's novelty voices (Bubbles, Zarvox and so on) are never picked. In the grown-up settings, the most natural voices are marked ★, and a tip explains how to download a better voice when the device has none. Each kind of line has its own tone: instructions are calm, praise is a little brighter, letters and numbers are slow and clear. Letters are always spoken at the end of a sentence ("Which one starts with A?"), because some voices read a lone "A" in the middle of a sentence as the word "a".
+
+**For the most natural voice on iPad / iPhone:** Settings → Accessibility → Spoken Content → Voices → English, and download a voice marked *Enhanced* or *Premium* (for example Ava). Then reopen the game. It's picked automatically. On Windows, Microsoft Edge has natural voices built in.
 
 ## Run it locally / host it
 

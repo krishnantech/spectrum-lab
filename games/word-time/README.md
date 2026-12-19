@@ -85,7 +85,9 @@ The sounds are spelled the way text-to-speech voices read them best ("kuh", "ah"
 
 ## Speech
 
-Speech uses the device's built-in text-to-speech, so the voice differs between devices. *Automatic* picks a female English voice where it recognises one (Samantha on Apple, Google US English in Chrome, Aria / Jenny / Zira on Windows), otherwise the device default. Letter names are spoken at the end of a sentence ("C."), because some voices read a lone "A" as the word "a". All other sounds (chimes, clicks, fanfare) are synthesized with the Web Audio API.
+Speech uses the device's built-in text-to-speech, so the voice differs between devices. *Automatic* picks the most natural-sounding English voice on the device: a neural "Natural" voice in Microsoft Edge, a downloaded "Enhanced" or "Premium" voice on Apple devices, Google's voice in Chrome, otherwise a friendly female voice such as Samantha or Zira. Apple's novelty voices (Bubbles, Zarvox and so on) are never picked. In the grown-up settings, the most natural voices are marked ★, and a tip explains how to download a better voice when the device has none. Each kind of line has its own tone: instructions are calm, praise is a little brighter, letters and numbers are slow and clear. Letter names are spoken at the end of a sentence ("C."), because some voices read a lone "A" as the word "a". All other sounds (chimes, clicks, fanfare) are synthesized with the Web Audio API.
+
+**For the most natural voice on iPad / iPhone:** Settings → Accessibility → Spoken Content → Voices → English, and download a voice marked *Enhanced* or *Premium* (for example Ava). Then reopen the game. It's picked automatically. On Windows, Microsoft Edge has natural voices built in.
 
 ## Run it locally / host it
 
