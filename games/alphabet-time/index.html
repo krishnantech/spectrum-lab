@@ -165,7 +165,7 @@ header{display:flex;align-items:center;gap:10px}
   <div class="panel" role="dialog" aria-label="Grown-up settings">
     <h2>Grown-up settings</h2>
     <div class="row"><span>Volume</span><input type="range" id="vol" min="0" max="1" step="0.05"></div>
-    <div class="row"><span>Voice<small>From this device, so it can differ between devices</small></span><select id="voice"><option value="">Automatic</option></select></div>
+    <div class="row"><span>Voice<small>From this device, so it can differ between devices</small><small id="vhint" hidden></small></span><select id="voice"><option value="">Automatic</option></select></div>
     <div class="row"><span>Say the instructions<small>“Trace the letter A”, “Which one starts with A?”</small></span><input type="checkbox" id="sayq"></div>
     <div class="row"><span>Follow the stroke order<small>Numbered start dot and arrow. Off = any stroke, either way</small></span><input type="checkbox" id="order"></div>
     <div class="row"><span>Show the way<small>A dot glides along the line when the child pauses</small></span><input type="checkbox" id="demo"></div>
@@ -282,30 +282,62 @@ function soft(){if(ac)tone(392,ac.currentTime,.25,'sine',.1)}
 /* ---------- speech ---------- */
 // Speech uses the device's own voices, so the voice can differ between devices.
 let voice=null;
-const PREF=[/samantha/i,/google us english/i,/\baria\b/i,/\bjenny\b/i,/\bzira\b/i,/karen|moira|tessa|serena|google uk english female/i];
-function enVoices(){try{return speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang))}catch(e){return[]}}
+// Automatic scores every English voice on the device and picks the most natural one:
+// neural "Natural" voices (Edge), "Premium" / "Enhanced" voices (Apple, once downloaded),
+// Google's voices (Chrome), then known friendly female voices. Apple's novelty voices
+// (Bubbles, Zarvox...) are never picked.
+const NOVELTY=/\b(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|deranged|hysterical|fred|junior|ralph|kathy|princess|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i;
+const FEMALE=/samantha|\bava\b|allison|susan|\bzoe\b|karen|moira|tessa|serena|\bkate\b|fiona|veena|\baria\b|jenny|michelle|\bemma\b|sonia|libby|maisie|natasha|clara|zira|hazel|google us english|google uk english female|female/i;
+function vq(v){ // how natural a voice sounds: 100 neural ... 0 basic
+  const s=v.name+' '+(v.voiceURI||'');
+  if(NOVELTY.test(v.name))return -1000;
+  if(/natural|neural/i.test(s))return 100;
+  if(/premium/i.test(s))return 95;
+  if(/enhanced/i.test(s))return 85;
+  if(/google/i.test(s))return 60;
+  if(/espeak/i.test(s))return -50;
+  return /compact/i.test(s)?-10:0;
+}
+const natural=v=>!!v&&vq(v)>=80;
+const vscore=v=>vq(v)+(FEMALE.test(v.name)?20:0)+(v.lang.replace('_','-').toLowerCase()===(navigator.language||'').toLowerCase()?5:/^en[-_](us|gb)/i.test(v.lang)?3:0)+(v.default?2:0);
+function enVoices(){try{return speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang)).sort((a,b)=>vscore(b)-vscore(a))}catch(e){return[]}}
+let autoVoice=null;
 function pickVoice(){
   const v=enVoices();
-  voice=(S.voice&&v.find(x=>x.name===S.voice))||null;
-  for(const re of PREF){if(voice)break;voice=v.find(x=>re.test(x.name))||null}
-  voice=voice||v.find(x=>x.default)||v.find(x=>x.localService)||v[0]||null;
+  autoVoice=v.find(x=>vq(x)>-1000)||v[0]||null;
+  voice=(S.voice&&v.find(x=>x.name===S.voice))||autoVoice;
   fillVoices();
 }
 function fillVoices(){
-  const sel=$('#voice');if(!sel)return;
-  sel.innerHTML='<option value="">Automatic</option>'+enVoices().map(x=>`<option>${x.name.replace(/</g,'&lt;')}</option>`).join('');
+  const sel=document.getElementById('voice');if(!sel)return;
+  const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+  sel.innerHTML=`<option value="">Automatic${autoVoice?' ('+esc(autoVoice.name)+')':''}</option>`+enVoices().map(x=>`<option value="${esc(x.name)}">${natural(x)?'★ ':''}${esc(x.name)}</option>`).join('');
   sel.value=S.voice&&enVoices().some(x=>x.name===S.voice)?S.voice:'';
+  const h=document.getElementById('vhint');if(!h)return;
+  const ua=navigator.userAgent,ipad=/iPad|iPhone|iPod/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1);
+  h.hidden=natural(voice)||!enVoices().length;
+  h.textContent=ipad?'For a more natural voice: Settings → Accessibility → Spoken Content → Voices → English. Download one marked Enhanced or Premium (for example Ava), then reopen this page.'
+    :/Mac/.test(ua)?'For a more natural voice: System Settings → Accessibility → Spoken Content → System voice → Manage Voices. Download an Enhanced or Premium voice, then reopen this page.'
+    :/Windows/.test(ua)?'Voices marked ★ sound the most natural. Microsoft Edge has natural voices built in.'
+    :'Voices marked ★ sound the most natural.';
 }
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-function say(text,{pitch=1.15,rate=.85,cut=true}={}){
+// How each kind of line is spoken: [pitch, speed]. Instructions are calm, praise is a little
+// brighter, counting and letters are slow and clear. Natural voices already have expression and
+// sound strained when pushed, so they get half the pitch change and less slowing.
+const MOOD={instruct:[1.05,.9],praise:[1.18,.95],count:[1.08,.82],name:[1,.88],cheer:[1.35,1]};
+function moodOf(m){let[p,r]=MOOD[m]||MOOD.instruct;if(natural(voice)){p=1+(p-1)*.5;r=1-(1-r)*.6}return[p,r]}
+const CHEERS=['Yay!','Hooray!','Well done!'];
+const cheerWord=()=>CHEERS[Math.floor(Math.random()*CHEERS.length)];
+function say(text,{mood='instruct',cut=true}={}){
   return new Promise(res=>{
     if(!started||!('speechSynthesis' in window)||S.vol===0){setTimeout(res,400);return}
     let done=false;const fin=()=>{if(!done){done=true;res()}};
-    try{if(cut)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.pitch=pitch;u.rate=rate;u.volume=S.vol;if(voice)u.voice=voice;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(e){}
+    try{if(cut)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);const[pitch,rate]=moodOf(mood);u.pitch=pitch;u.rate=rate;if(voice)u.lang=voice.lang;u.volume=S.vol;if(voice)u.voice=voice;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(e){}
     setTimeout(fin,Math.max(1800,text.length*95));
   });
 }
-function cheer(){fanfare();say(['Yaaay!','Hooray!','Yeaaah!'][Math.floor(Math.random()*3)],{pitch:2,rate:1.05,cut:false})}
+function cheer(){fanfare();say(cheerWord(),{mood:'cheer',cut:false})}
 
 /* ---------- progress strip ---------- */
 function renderStrip(){
@@ -440,7 +472,7 @@ async function letterDone(){
   tracing=false;marks.innerHTML='';stopComet();
   board.classList.remove('drawing');board.classList.add('full');
   fanfare();sparkle(board,10);
-  await say(`${letter}!`,{pitch:1.3});
+  await say(`${letter}!`,{mood:'praise'});
   await wait(700);
   step(startPick);
 }
@@ -488,12 +520,12 @@ $('#opts').addEventListener('click',async e=>{
     if(b.classList.contains('soft'))return;
     b.classList.add('soft');soft();
     const other=$('#opts').children[rightIdx];other.classList.remove('hint');void other.offsetWidth;other.classList.add('hint');
-    say(`${w}.`);
+    say(`${w}.`,{mood:'name'});
     return;
   }
   picking=false;b.classList.add('right');$('#pick').classList.add('chosen');
   sparkle(b,12);chime();
-  await say(`Yes! ${w} starts with ${letter}.`);
+  await say(`Yes! ${w} starts with ${letter}.`,{mood:'praise'});
   cheer();
   if(!S.done.includes(letter))S.done.push(letter);
   S.idx++;save();
@@ -501,7 +533,7 @@ $('#opts').addEventListener('click',async e=>{
   if(S.idx>=26){finale();return}
   step(startTrace);
 });
-$('#bigl').addEventListener('click',()=>say(`${letter}.`));
+$('#bigl').addEventListener('click',()=>say(`${letter}.`,{mood:'count'}));
 
 /* move on by itself, or wait for the big Next button */
 let pending=null;
@@ -514,7 +546,7 @@ $('#next').addEventListener('click',()=>{wake();$('#next').classList.remove('sho
 function finale(){
   $('#finpics').innerHTML=[...ABC].map((l,i)=>WORDS[l][1].replace('<svg ',`<svg style="animation-delay:${i*.06}s" `)).join('');
   $('#fin').hidden=false;stage.dataset.s='none';
-  fanfare();setTimeout(()=>say('You did the whole alphabet, from A to Z!',{cut:false}),600);
+  fanfare();setTimeout(()=>say('You did the whole alphabet, from A to Z!',{mood:'praise',cut:false}),600);
 }
 $('#replay').addEventListener('click',()=>{S.idx=0;save();$('#fin').hidden=true;startTrace()});
 
@@ -565,7 +597,7 @@ function openSet(){
   setSnap=JSON.stringify([S.idx,S.order]);$('#set').hidden=false;
 }
 $('#vol').addEventListener('input',e=>{S.vol=+e.target.value;if(master)master.gain.value=S.vol;save()});
-$('#voice').addEventListener('change',e=>{S.voice=e.target.value;save();pickVoice();say('A, B, C')});
+$('#voice').addEventListener('change',e=>{S.voice=e.target.value;save();pickVoice();say('A, B, C.',{mood:'count'})});
 $('#sayq').addEventListener('change',e=>{S.sayq=e.target.checked;save()});
 $('#order').addEventListener('change',e=>{S.order=e.target.checked;save()});
 $('#demo').addEventListener('change',e=>{S.demo=e.target.checked;save()});

@@ -174,8 +174,8 @@ header{display:flex;align-items:center;gap:16px}
     <h2>Grown-up settings</h2>
     <div class="row"><span>Volume</span><input type="range" id="vol" min="0" max="1" step="0.05"></div>
     <div class="row"><span>Highest number<small>Levels go 1, 2, 3… up to this, then mix</small></span><select id="max"></select></div>
-    <div class="row"><span>Say the recipe<small>“Put in 3 apples” at each level</small></span><input type="checkbox" id="sayr"></div>
-    <div class="row"><span>Voice<small>From this device, so it can differ between devices</small></span><select id="voice"><option value="">Automatic</option></select></div>
+    <div class="row"><span>Say the recipe<small>“Let’s put in 3 apples!” at each level</small></span><input type="checkbox" id="sayr"></div>
+    <div class="row"><span>Voice<small>From this device, so it can differ between devices</small><small id="vhint" hidden></small></span><select id="voice"><option value="">Automatic</option></select></div>
     <div class="row"><span>Tap also adds a fruit<small>Off = dragging only</small></span><input type="checkbox" id="tap"></div>
     <div class="row"><span>Blender sound<small class="st" id="st-blender">Built-in</small></span><span class="snd"><label class="btn">Choose file<input type="file" accept="audio/*" data-k="blender"></label><button class="btn" data-clear="blender">Reset</button></span></div>
     <div class="row"><span>Cheer sound<small class="st" id="st-cheer">Built-in</small></span><span class="snd"><label class="btn">Choose file<input type="file" accept="audio/*" data-k="cheer"></label><button class="btn" data-clear="cheer">Reset</button></span></div>
@@ -262,35 +262,64 @@ function whir(){
 function cheer(){
   if(ac&&custom.cheer){playBuf(custom.cheer,5);return}
   if(ac){const t=ac.currentTime;[523,659,784,1047].forEach((f,i)=>tone(f,t+i*.11,.6,'triangle',.16))}
-  say(['Yaaay!','Hooray!','Yeaaah!'][Math.floor(Math.random()*3)],{pitch:2,rate:1.05});
+  say(cheerWord(),{mood:'cheer'});
 }
 
 /* ---------- speech ---------- */
 // Speech uses the device's own voices, so the voice can differ between devices.
-// Automatic picks a friendly female English voice where one is known by name.
-// Order: Apple, Chrome desktop, Edge / Windows natural, Windows built-in.
 let voice=null;
-const PREF=[/samantha/i,/google us english/i,/\baria\b/i,/\bjenny\b/i,/\bzira\b/i,/karen|moira|tessa|serena|google uk english female/i];
-function enVoices(){try{return speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang))}catch(e){return[]}}
+// Automatic scores every English voice on the device and picks the most natural one:
+// neural "Natural" voices (Edge), "Premium" / "Enhanced" voices (Apple, once downloaded),
+// Google's voices (Chrome), then known friendly female voices. Apple's novelty voices
+// (Bubbles, Zarvox...) are never picked.
+const NOVELTY=/\b(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|deranged|hysterical|fred|junior|ralph|kathy|princess|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i;
+const FEMALE=/samantha|\bava\b|allison|susan|\bzoe\b|karen|moira|tessa|serena|\bkate\b|fiona|veena|\baria\b|jenny|michelle|\bemma\b|sonia|libby|maisie|natasha|clara|zira|hazel|google us english|google uk english female|female/i;
+function vq(v){ // how natural a voice sounds: 100 neural ... 0 basic
+  const s=v.name+' '+(v.voiceURI||'');
+  if(NOVELTY.test(v.name))return -1000;
+  if(/natural|neural/i.test(s))return 100;
+  if(/premium/i.test(s))return 95;
+  if(/enhanced/i.test(s))return 85;
+  if(/google/i.test(s))return 60;
+  if(/espeak/i.test(s))return -50;
+  return /compact/i.test(s)?-10:0;
+}
+const natural=v=>!!v&&vq(v)>=80;
+const vscore=v=>vq(v)+(FEMALE.test(v.name)?20:0)+(v.lang.replace('_','-').toLowerCase()===(navigator.language||'').toLowerCase()?5:/^en[-_](us|gb)/i.test(v.lang)?3:0)+(v.default?2:0);
+function enVoices(){try{return speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang)).sort((a,b)=>vscore(b)-vscore(a))}catch(e){return[]}}
+let autoVoice=null;
 function pickVoice(){
   const v=enVoices();
-  voice=(S.voice&&v.find(x=>x.name===S.voice))||null;
-  for(const re of PREF){if(voice)break;voice=v.find(x=>re.test(x.name))||null}
-  // otherwise (e.g. Android) the device's default English voice
-  voice=voice||v.find(x=>x.default)||v.find(x=>x.localService)||v[0]||null;
+  autoVoice=v.find(x=>vq(x)>-1000)||v[0]||null;
+  voice=(S.voice&&v.find(x=>x.name===S.voice))||autoVoice;
   fillVoices();
 }
 function fillVoices(){
   const sel=document.getElementById('voice');if(!sel)return;
-  sel.innerHTML='<option value="">Automatic</option>'+enVoices().map(x=>`<option>${x.name.replace(/</g,'&lt;')}</option>`).join('');
+  const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+  sel.innerHTML=`<option value="">Automatic${autoVoice?' ('+esc(autoVoice.name)+')':''}</option>`+enVoices().map(x=>`<option value="${esc(x.name)}">${natural(x)?'★ ':''}${esc(x.name)}</option>`).join('');
   sel.value=S.voice&&enVoices().some(x=>x.name===S.voice)?S.voice:'';
+  const h=document.getElementById('vhint');if(!h)return;
+  const ua=navigator.userAgent,ipad=/iPad|iPhone|iPod/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1);
+  h.hidden=natural(voice)||!enVoices().length;
+  h.textContent=ipad?'For a more natural voice: Settings → Accessibility → Spoken Content → Voices → English. Download one marked Enhanced or Premium (for example Ava), then reopen this page.'
+    :/Mac/.test(ua)?'For a more natural voice: System Settings → Accessibility → Spoken Content → System voice → Manage Voices. Download an Enhanced or Premium voice, then reopen this page.'
+    :/Windows/.test(ua)?'Voices marked ★ sound the most natural. Microsoft Edge has natural voices built in.'
+    :'Voices marked ★ sound the most natural.';
 }
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-function say(text,{pitch=1.15,rate=.85}={}){
+// How each kind of line is spoken: [pitch, speed]. Instructions are calm, praise is a little
+// brighter, counting and letters are slow and clear. Natural voices already have expression and
+// sound strained when pushed, so they get half the pitch change and less slowing.
+const MOOD={instruct:[1.05,.9],praise:[1.18,.95],count:[1.08,.82],name:[1,.88],cheer:[1.35,1]};
+function moodOf(m){let[p,r]=MOOD[m]||MOOD.instruct;if(natural(voice)){p=1+(p-1)*.5;r=1-(1-r)*.6}return[p,r]}
+const CHEERS=['Yay!','Hooray!','Well done!'];
+const cheerWord=()=>CHEERS[Math.floor(Math.random()*CHEERS.length)];
+function say(text,{mood='instruct'}={}){
   return new Promise(res=>{
     if(!('speechSynthesis' in window)||S.vol===0){setTimeout(res,500);return}
     let done=false;const fin=()=>{if(!done){done=true;res()}};
-    try{const u=new SpeechSynthesisUtterance(text);u.pitch=pitch;u.rate=rate;u.volume=S.vol;if(voice)u.voice=voice;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(e){}
+    try{const u=new SpeechSynthesisUtterance(text);const[pitch,rate]=moodOf(mood);u.pitch=pitch;u.rate=rate;if(voice)u.lang=voice.lang;u.volume=S.vol;if(voice)u.voice=voice;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(e){}
     setTimeout(fin,2600);
   });
 }
@@ -300,7 +329,7 @@ const word=n=>n===1?FRUIT.one:FRUIT.many;
 function targetFor(level){return level<=S.max?level:1+Math.floor(Math.random()*S.max)}
 function renderShelf(pop){const n=$('#scnum');n.textContent=S.cups;$('#score').setAttribute('aria-label','Juices made: '+S.cups);if(pop){n.classList.remove('pop');void n.offsetWidth;n.classList.add('pop')}}
 $('#sccup').innerHTML=CUP;
-function sayRecipe(){if(started)say(`Put in ${cur.target} ${word(cur.target)}`)}
+function sayRecipe(){if(started)say(`Let's put in ${cur.target} ${word(cur.target)}!`)}
 function startLevel(){
   const t=targetFor(S.level);
   cur={target:t,count:0,locked:false};
@@ -332,7 +361,7 @@ async function finish(){
   for(let i=0;i<fs.length;i++){
     const f=fs[i];f.querySelector('.num').textContent=i+1;f.classList.add('hl','counted');chime(i);
     if(i===fs.length-1){$('#cnum').classList.add('pop')}
-    await Promise.all([say(String(i+1),{rate:.8}),wait(850)]);
+    await Promise.all([say(i===fs.length-1?`${i+1}!`:String(i+1),{mood:i===fs.length-1?'praise':'count'}),wait(850)]);
     f.classList.remove('hl');
   }
   $('#cnum').classList.remove('pop');
@@ -429,7 +458,7 @@ function openSet(){gear.classList.remove('hold');$('#vol').value=S.vol;$('#max')
 $('#vol').addEventListener('input',e=>{S.vol=+e.target.value;if(master)master.gain.value=S.vol;save()});
 $('#max').addEventListener('change',e=>{S.max=+e.target.value;save()});
 $('#sayr').addEventListener('change',e=>{S.sayr=e.target.checked;save()});
-$('#voice').addEventListener('change',e=>{S.voice=e.target.value;save();pickVoice();try{speechSynthesis.cancel()}catch(_){}say('1, 2, 3')});
+$('#voice').addEventListener('change',e=>{S.voice=e.target.value;save();pickVoice();try{speechSynthesis.cancel()}catch(_){}say('1, 2, 3!',{mood:'count'})});
 $('#tap').addEventListener('change',e=>{S.tap=e.target.checked;save()});
 $('#restart').addEventListener('click',()=>{S.level=1;S.cups=0;save();renderShelf();$('#lvl').textContent=1;if(started&&!cur.locked)startLevel();else $('#cnum').textContent=1});
 $('#close').addEventListener('click',()=>{$('#set').hidden=true;if(started&&cur.count===0&&!cur.locked)startLevel()});
