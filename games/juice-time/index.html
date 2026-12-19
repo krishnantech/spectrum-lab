@@ -30,8 +30,11 @@ header{display:flex;align-items:center;gap:16px}
 #cnum.pop{transform:scale(1.3)}
 #card .ic{width:clamp(44px,8vmin,76px)}
 #cword{font-size:clamp(26px,5vmin,46px);font-weight:700}
-#shelf{flex:1;display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;align-items:flex-end;min-height:40px}
-#shelf svg{width:clamp(22px,3.6vmin,34px);animation:pop .4s ease-out}
+#spacer{flex:1}
+#score{display:flex;align-items:center;gap:6px;flex:none;white-space:nowrap}
+#score svg{width:clamp(22px,4vmin,34px);flex:none}
+#scnum{font-size:clamp(24px,4.6vmin,40px);font-weight:800;line-height:1;color:var(--accent);min-width:1ch;text-align:center;display:inline-block}
+#scnum.pop{animation:pop .4s ease-out}
 #gear{width:52px;height:52px;border-radius:50%;background:transparent;position:relative;flex:none;touch-action:none}
 #gear svg{width:30px;opacity:.45}
 #ghint{position:absolute;right:0;top:calc(100% + 6px);white-space:nowrap;background:var(--card);color:var(--ink);font-size:15px;line-height:1.2;padding:6px 12px;border-radius:12px;box-shadow:0 4px 0 rgba(0,0,0,.12);opacity:0;transition:opacity .2s;pointer-events:none;z-index:5}
@@ -42,7 +45,8 @@ header{display:flex;align-items:center;gap:16px}
 <div id="app">
 <header>
   <div id="card" role="button" aria-label="Recipe — tap to hear it again"><b id="cnum">1</b><span class="ic" id="cicon"></span><span id="cword">apple</span></div>
-  <div id="shelf" aria-label="Juices made"></div>
+  <div id="spacer"></div>
+  <div id="score" aria-label="Juices made: 0"><span id="sccup"></span><b id="scnum">0</b></div>
   <button id="gear" aria-label="Grown-up settings (press and hold)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L14.9 3h-4l-.4 2.9a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.4 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1l.4 2.9h4l.4-2.9a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM12.9 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg><span id="ghint" aria-hidden="true">Hold to open settings</span></button>
 </header>
 
@@ -294,7 +298,8 @@ function say(text,{pitch=1.15,rate=.85}={}){
 /* ---------- level flow ---------- */
 const word=n=>n===1?FRUIT.one:FRUIT.many;
 function targetFor(level){return level<=S.max?level:1+Math.floor(Math.random()*S.max)}
-function renderShelf(){$('#shelf').innerHTML=Array(Math.min(S.cups,14)).fill(CUP).join('')}
+function renderShelf(pop){const n=$('#scnum');n.textContent=S.cups;$('#score').setAttribute('aria-label','Juices made: '+S.cups);if(pop){n.classList.remove('pop');void n.offsetWidth;n.classList.add('pop')}}
+$('#sccup').innerHTML=CUP;
 function sayRecipe(){if(started)say(`Put in ${cur.target} ${word(cur.target)}`)}
 function startLevel(){
   const t=targetFor(S.level);
@@ -338,7 +343,7 @@ async function finish(){
   await wait(d*1000);
   blender.classList.remove('blending');blender.classList.add('juiced');
   cheer();sparkle();
-  S.cups++;S.level++;save();renderShelf();
+  S.cups++;S.level++;save();renderShelf(true);
   await wait(1100);
   stage.classList.add('done');
 }
