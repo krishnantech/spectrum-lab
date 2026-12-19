@@ -92,6 +92,27 @@ Speech uses the device's built-in text-to-speech, so the voice differs between d
 - **Locally:** download `index.html` and open it in Chrome, Edge, Safari or Firefox. On a computer, make the window wider than it is tall.
 - **GitHub Pages:** repo **Settings → Pages → Deploy from a branch → `main` / root**. The game is then at `https://<your-username>.github.io/<repo-name>/games/word-time/`.
 
+## Tests
+
+`tests/play.test.js` is a browser test with [Playwright](https://playwright.dev). It opens the game in a real Chromium browser emulating an iPad and three phones, all held sideways, and plays it with drags like a child would. It checks:
+
+- the levels, glowing letters and help after 3 tries
+- the phonics order and the skip arrow
+- progress being saved and the turn-sideways screen
+- the grown-up settings
+- that the longest words fit on the smallest phone
+
+Speech is replaced by a stub that records what would be said, so no voices are needed.
+
+```
+cd games/word-time/tests
+npm install
+npx playwright install chromium
+npm test
+```
+
+Screenshots of each step are saved in `tests/screenshots/`. They aren't committed. The test can't check how the device voices actually sound, so listen on a real device for that.
+
 ## Ideas / roadmap
 
 - Lowercase letters
