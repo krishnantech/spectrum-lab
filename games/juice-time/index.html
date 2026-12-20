@@ -30,6 +30,8 @@ header{display:flex;align-items:center;gap:16px}
 #cnum.pop{transform:scale(1.3)}
 #card .ic{width:clamp(44px,8vmin,76px)}
 #cword{font-size:clamp(26px,5vmin,46px);font-weight:700}
+/* tablets and computers: a much bigger recipe card, so the target number stands out */
+@media (min-width:700px) and (min-height:700px){#card{gap:16px;padding:10px 32px 10px 26px;border-radius:32px}#cnum{font-size:clamp(96px,16vmin,180px)}#card .ic{width:clamp(76px,12vmin,130px)}#cword{font-size:clamp(46px,7vmin,76px)}}
 #spacer{flex:1}
 #score{display:flex;align-items:center;gap:6px;flex:none;white-space:nowrap}
 #score svg{width:clamp(22px,4vmin,34px);flex:none}
@@ -53,6 +55,12 @@ header{display:flex;align-items:center;gap:16px}
 <style>
 #stage{display:flex;align-items:center;justify-content:center;gap:min(7vw,72px);padding-top:3dvh}
 @media (orientation:portrait){#stage{flex-direction:column;gap:3dvh;justify-content:center}}
+/* Size the blender and basket from the space left under the header (not the whole screen),
+   so a taller header or a full basket never pushes anything off the bottom. */
+@supports (container-type:size){
+  #stage{container-type:size;--bw:min(34vw,(100cqw - min(7vw,72px))/1.8,(100cqh - 3dvh)/1.62)}
+  @media (orientation:portrait){#stage{--bw:min(56vw,38dvh,(100cqh - 6dvh)/2.42)}}
+}
 .blender{position:relative;width:var(--bw);aspect-ratio:300/430;margin-top:calc(var(--bw)*.12)}
 .blender.over{filter:drop-shadow(0 0 18px var(--accent))}
 .body{position:absolute;inset:0}
@@ -316,11 +324,11 @@ const MOOD={instruct:[1.05,.9],praise:[1.18,.95],count:[1.08,.82],name:[1,.88],c
 function moodOf(m){let[p,r]=MOOD[m]||MOOD.instruct;if(natural(voice)){p=1+(p-1)*.5;r=1-(1-r)*.6}return[p,r]}
 const CHEERS=['Yay!','Hooray!','Well done!'];
 const cheerWord=()=>CHEERS[Math.floor(Math.random()*CHEERS.length)];
-function say(text,{mood='instruct'}={}){
+function say(text,{mood='instruct',cut=false}={}){
   return new Promise(res=>{
     if(!('speechSynthesis' in window)||S.vol===0){setTimeout(res,500);return}
     let done=false;const fin=()=>{if(!done){done=true;res()}};
-    try{const u=new SpeechSynthesisUtterance(text);const[pitch,rate]=moodOf(mood);u.pitch=pitch;u.rate=rate;if(voice)u.lang=voice.lang;u.volume=S.vol;if(voice)u.voice=voice;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(e){}
+    try{if(cut)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);const[pitch,rate]=moodOf(mood);u.pitch=pitch;u.rate=rate;if(voice)u.lang=voice.lang;u.volume=S.vol;if(voice)u.voice=voice;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(e){}
     setTimeout(fin,2600);
   });
 }
@@ -349,6 +357,8 @@ function addToJar(fromRect){
   f.style.setProperty('--dx',((150-x)/58*100)+'%');f.style.setProperty('--dy',((262-y)/58*100)+'%');
   f.innerHTML=FRUIT.svg+'<span class="num"></span>';
   fruitsEl.appendChild(f);plop();
+  // say each apple's number as it lands; cut off anything still being said so the number is never late
+  say(String(cur.count),{mood:'count',cut:true});
   if(cur.count===cur.target)finish();
 }
 function slotRect(i){const r=blender.getBoundingClientRect(),[x,y]=SLOTS[i],s=r.width*58/300;return{x:r.left+x/300*r.width-s/2,y:r.top+y/430*r.height-s/2,s}}
