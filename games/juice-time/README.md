@@ -10,10 +10,11 @@ It runs in any modern browser and is designed for iPad / touch screens. It's a s
 
 The game can't be lost, and a child can't make a mistake. Success comes only from reaching the target exactly:
 
-- The recipe card shows the number and the fruit (for example **3 🍎 apples**) and reads it aloud.
+- The recipe card shows the number and the fruit (for example **3 🍎 apples**) and reads it aloud. On tablets and computers the card is extra large, so the number stands out.
+- Each apple's number is said as it drops in ("1", "2", "3").
 - An apple dropped anywhere other than the jar floats back to the basket. No penalty.
 - When the jar holds the right number of apples, the leftover apples grey out and can't be added. Over-filling is impossible.
-- There's no "blend" button to press too early. The lid closes by itself, then each apple lights up and is counted out loud ("1", "2", "3").
+- There's no "blend" button to press too early. The lid closes by itself, then each apple lights up and is counted out loud again ("1", "2", "3").
 - After the count, the blender runs and the apples turn into smooth juice, then a cheer plays. The juice count in the top-right corner goes up by one.
 - A big **Next** button starts the next level.
 
