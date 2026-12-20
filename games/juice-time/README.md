@@ -52,7 +52,7 @@ Settings, progress and custom sounds are saved only in that browser on that devi
 - **The voice differs between devices.** Browsers can only use voices installed on the device. *Automatic* picks the most natural-sounding English voice on the device: a neural "Natural" voice in Microsoft Edge, a downloaded "Enhanced" or "Premium" voice on Apple devices, Google's voice in Chrome, otherwise a friendly female voice such as Samantha or Zira. Apple's novelty voices (Bubbles, Zarvox and so on) are never picked. In the grown-up settings, the most natural voices are marked ★, and a tip explains how to download a better voice when the device has none. Each kind of line has its own tone: instructions are calm, praise is a little brighter, letters and numbers are slow and clear. Choose a specific one under **Voice** in the grown-up settings.
 - For the most familiar experience, load your own recordings in the grown-up settings.
 
-**For the most natural voice on iPad / iPhone:** Settings → Accessibility → Spoken Content → Voices → English, and download a voice marked *Enhanced* or *Premium* (for example Ava). Then reopen the game. It's picked automatically. On Windows, Microsoft Edge has natural voices built in.
+**On iPad / iPhone,** web pages can only use the device's built-in voices: Safari (and every other iOS browser, which all use Safari's engine) doesn't offer downloaded *Enhanced* or *Premium* voices to web pages, so downloading one doesn't change the game's voice. The settings tip is hidden there for that reason. On Windows, Microsoft Edge has natural voices built in.
 
 ## Run it locally / host it
 

@@ -315,9 +315,10 @@ function fillVoices(){
   sel.value=S.voice&&enVoices().some(x=>x.name===S.voice)?S.voice:'';
   const h=document.getElementById('vhint');if(!h)return;
   const ua=navigator.userAgent,ipad=/iPad|iPhone|iPod/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1);
-  h.hidden=natural(voice)||!enVoices().length;
-  h.textContent=ipad?'For a more natural voice: Settings → Accessibility → Spoken Content → Voices → English. Download one marked Enhanced or Premium (for example Ava), then reopen this page.'
-    :/Mac/.test(ua)?'For a more natural voice: System Settings → Accessibility → Spoken Content → System voice → Manage Voices. Download an Enhanced or Premium voice, then reopen this page.'
+  // No tip on iPad / iPhone: Safari (and every iOS browser) only gives web pages the built-in
+  // voices, so downloading an Enhanced or Premium voice there does not help.
+  h.hidden=ipad||natural(voice)||!enVoices().length;
+  h.textContent=/Mac/.test(ua)?'For a more natural voice: System Settings → Accessibility → Spoken Content → System voice → Manage Voices. Download an Enhanced or Premium voice, then reopen this page.'
     :/Windows/.test(ua)?'Voices marked ★ sound the most natural. Microsoft Edge has natural voices built in.'
     :'Voices marked ★ sound the most natural.';
 }
