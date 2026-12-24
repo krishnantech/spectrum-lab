@@ -81,7 +81,10 @@ header{display:flex;align-items:center;gap:10px}
 .tile.used{visibility:hidden;animation:none}
 .tile.nope{animation:nope .45s ease-out}
 @keyframes nope{25%{transform:translateX(-8%)}50%{transform:translateX(7%)}75%{transform:translateX(-4%)}}
-.ghost{position:fixed;left:0;top:0;margin:0;pointer-events:none;z-index:50;will-change:transform;filter:drop-shadow(0 10px 8px rgba(0,0,0,.25))}
+/* The dragged copy is a clone of a .tile, so it would inherit the tile's transform transition and glide
+   after the finger. It must jump to each finger position instead; fly-back / drop animations set their
+   own transition inline. */
+.ghost{position:fixed;left:0;top:0;margin:0;pointer-events:none;z-index:50;will-change:transform;filter:drop-shadow(0 10px 8px rgba(0,0,0,.25));transition:none;animation:none}
 .ghost.guide{opacity:.5;filter:none}
 #next{position:absolute;right:0;bottom:calc(var(--t)*1.5);display:none;align-items:center;gap:14px;background:var(--accent);color:#fff;font-size:clamp(28px,6vh,52px);font-weight:800;padding:10px 36px 10px 40px;border-radius:999px;box-shadow:0 8px 0 #c94634;z-index:10;animation:pop .45s ease-out}
 #next svg{width:.9em}
