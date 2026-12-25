@@ -1,0 +1,46 @@
+name: Publish games to GitHub Pages
+
+# Publishes the contents of games/ as the site root, so games/juice-time/ is served at
+# https://krishnantech.github.io/spectrum-lab/juice-time/. Nothing else in the repo is published.
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'games/**'
+      - '.github/workflows/deploy-games.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Collect the games (without tests and READMEs)
+        run: |
+          mkdir _site
+          rsync -a --exclude=tests --exclude=README.md games/ _site/
+          find _site -type f
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./_site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
