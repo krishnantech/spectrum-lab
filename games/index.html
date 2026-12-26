@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" data-menu>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Game time</title>
+<meta name="description" content="Gentle games for young children: counting, letters and spelling.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Game time">
+<meta name="theme-color" content="#ffe9a8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="shared/shell.css">
+<style>
+:root{color-scheme:light dark;--wall:light-dark(#ffe9a8,#1e2b3d);--wall2:light-dark(#ffd98a,#253650);--ink:light-dark(#3a2410,#f4ead8);--card:light-dark(#fffaf0,#2b3b52);--accent:#ff6b57}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:500 17px/1.4 "Baloo 2",ui-rounded,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:linear-gradient(var(--wall),var(--wall2)) fixed;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
+#app{min-height:100dvh;display:grid;grid-template-rows:auto 1fr;gap:12px;padding:max(10px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+header{display:flex;align-items:center}
+h1{flex:1;margin:0 0 0 52px;text-align:center;font-size:clamp(32px,7vmin,64px);line-height:1.1;font-weight:800}
+/* Tiles fill a row when the screen is wide and stack when it is tall. More games wrap. */
+#games{display:grid;gap:clamp(14px,2.6vmin,28px);align-content:center;justify-content:center;grid-template-columns:repeat(auto-fit,min(360px,(100% - 56px)/3))}
+.game{display:flex;flex-direction:column;overflow:hidden;border-radius:36px;background:var(--card);color:inherit;text-decoration:none;box-shadow:0 10px 0 rgba(0,0,0,.12);transition:transform .15s,box-shadow .15s;-webkit-user-drag:none}
+.game:active{transform:translateY(6px);box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.game .art{background:var(--c);display:block}
+.game svg{display:block;width:100%;max-height:52dvh}
+.game b{display:block;padding:10px 8px 12px;text-align:center;font-size:clamp(26px,4.4vmin,42px);line-height:1.1;font-weight:800}
+@media (orientation:portrait){
+  #games{grid-template-columns:min(100%,620px)}
+  .game{flex-direction:row;align-items:center}
+  .game .art{flex:0 0 46%}
+  .game svg{max-height:25dvh}
+  .game b{flex:1;font-size:clamp(28px,7vw,60px)}
+}
+.ov{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:color-mix(in srgb,var(--wall),transparent 6%)}
+.ov[hidden]{display:none}
+.panel{background:var(--card);border-radius:24px;padding:22px 24px;width:min(480px,100%);max-height:92dvh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.panel h2{margin:0 0 10px;font-size:30px;line-height:1.1}
+.panel p{margin:10px 0}
+.btn{padding:10px 16px;border-radius:12px;min-height:44px;background:var(--accent);color:#fff;font-weight:700;width:100%;margin-top:14px;font-size:20px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <h1>Game time!</h1>
+  <button class="sh-btn" id="gear" aria-label="For grown-ups (press and hold)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L14.9 3h-4l-.4 2.9a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.4 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1l.4 2.9h4l.4-2.9a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM12.9 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
+</header>
+<!-- To add a game: copy a tile, change the folder, colour, picture and name. -->
+<main id="games">
+  <a class="game" href="juice-time/" style="--c:#8fd6cb">
+    <span class="art"><svg viewBox="0 0 240 200" aria-hidden="true">
+      <path d="M166 52h14a10 10 0 0 1 10 10v50a10 10 0 0 1-10 10h-20" fill="none" stroke="#5d9fb8" stroke-width="9"/>
+      <path d="M62 34h116l-14 102H76z" fill="#e4f6ff"/>
+      <g transform="translate(76 86) scale(.44)"><path d="M50 30c-6-6-14-9-22-7-14 4-20 20-16 37 4 18 16 32 27 32 5 0 7-3 11-3s6 3 11 3c11 0 23-14 27-32 4-17-2-33-16-37-8-2-16 1-22 7z" fill="#e8322e"/><path d="M50 30c-6-6-14-9-22-7-14 4-20 20-16 37 1 5 3 10 5 14 2-24 15-38 33-44z" fill="#ff5a4a" opacity=".55"/><path d="M50 31c-1-9 1-17 6-23" stroke="#6b3e1f" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M55 21c6-10 18-12 26-8-4 9-15 13-26 8z" fill="#4caf50"/><ellipse cx="31" cy="46" rx="5" ry="10" fill="#fff" opacity=".45" transform="rotate(22 31 46)"/></g><g transform="translate(119 86) scale(.44)"><path d="M50 30c-6-6-14-9-22-7-14 4-20 20-16 37 4 18 16 32 27 32 5 0 7-3 11-3s6 3 11 3c11 0 23-14 27-32 4-17-2-33-16-37-8-2-16 1-22 7z" fill="#e8322e"/><path d="M50 30c-6-6-14-9-22-7-14 4-20 20-16 37 1 5 3 10 5 14 2-24 15-38 33-44z" fill="#ff5a4a" opacity=".55"/><path d="M50 31c-1-9 1-17 6-23" stroke="#6b3e1f" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M55 21c6-10 18-12 26-8-4 9-15 13-26 8z" fill="#4caf50"/><ellipse cx="31" cy="46" rx="5" ry="10" fill="#fff" opacity=".45" transform="rotate(22 31 46)"/></g><g transform="translate(98 47) scale(.44)"><path d="M50 30c-6-6-14-9-22-7-14 4-20 20-16 37 4 18 16 32 27 32 5 0 7-3 11-3s6 3 11 3c11 0 23-14 27-32 4-17-2-33-16-37-8-2-16 1-22 7z" fill="#e8322e"/><path d="M50 30c-6-6-14-9-22-7-14 4-20 20-16 37 1 5 3 10 5 14 2-24 15-38 33-44z" fill="#ff5a4a" opacity=".55"/><path d="M50 31c-1-9 1-17 6-23" stroke="#6b3e1f" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M55 21c6-10 18-12 26-8-4 9-15 13-26 8z" fill="#4caf50"/><ellipse cx="31" cy="46" rx="5" ry="10" fill="#fff" opacity=".45" transform="rotate(22 31 46)"/></g>
+      <path d="M62 34h116l-14 102H76z" fill="none" stroke="#7fb3cc" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M74 136h92l12 42a7 7 0 0 1-7 8H69a7 7 0 0 1-7-8z" fill="#ff6b57"/><circle cx="120" cy="161" r="12" fill="#fffaf0"/>
+      <rect x="66" y="21" width="108" height="14" rx="7" fill="#e2574a"/>
+    </svg></span><b>Juice time</b></a>
+  <a class="game" href="alphabet-time/" style="--c:#a9cdfb">
+    <span class="art"><svg viewBox="0 0 240 200" aria-hidden="true">
+      <path d="M120 32 62 168M120 32l58 136M84 118h72" fill="none" stroke="#fffaf0" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M120 32 62 168" fill="none" stroke="#ff6b57" stroke-width="22" stroke-linecap="round"/>
+      <path d="M120 32l58 136M84 118h72" fill="none" stroke="#4f86c9" stroke-width="5" stroke-dasharray="1 13" stroke-linecap="round"/>
+      <circle cx="120" cy="32" r="13" fill="#2fb36b" stroke="#fff" stroke-width="4"/>
+    </svg></span><b>Alphabet time</b></a>
+  <a class="game" href="word-time/" style="--c:#f7b7c5">
+    <span class="art"><svg viewBox="0 0 240 200" aria-hidden="true">
+      <g transform="translate(66 8) scale(1.08)"><path d="M18 46 20 10 46 30zM82 46 80 10 54 30z" fill="#f4a340"/><path d="M24 36 25 20 38 30zM76 36 75 20 62 30z" fill="#ffc3c3"/><ellipse cx="50" cy="56" rx="35" ry="31" fill="#f4a340"/><path d="M40 27c2 6 2 10 0 14M50 25v14M60 27c-2 6-2 10 0 14" stroke="#d9822a" stroke-width="4" stroke-linecap="round" fill="none"/><ellipse cx="37" cy="52" rx="5" ry="7" fill="#3a2410"/><ellipse cx="63" cy="52" rx="5" ry="7" fill="#3a2410"/><circle cx="38.5" cy="49.5" r="1.8" fill="#fff"/><circle cx="64.5" cy="49.5" r="1.8" fill="#fff"/><path d="M45 62h10l-5 6z" fill="#e5737b"/><path d="M50 68q-4 7-10 3M50 68q4 7 10 3" stroke="#3a2410" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M28 63H6M28 69 8 76M72 63h22M72 69l20 7" stroke="#3a2410" stroke-width="2" stroke-linecap="round"/></g>
+      <g font-family="'Baloo 2',ui-rounded,system-ui,sans-serif" font-weight="800" font-size="50" fill="#fff" text-anchor="middle">
+        <rect x="29" y="122" width="56" height="58" rx="13" fill="#ff6b57"/><text x="57" y="168">C</text>
+        <rect x="92" y="122" width="56" height="58" rx="13" fill="#4f9dff"/><text x="120" y="168">A</text>
+        <rect x="155" y="122" width="56" height="58" rx="13" fill="#22a663"/><text x="183" y="168">T</text>
+      </g>
+    </svg></span><b>Word time</b></a>
+</main>
+</div>
+
+<div class="ov" id="set" hidden>
+  <div class="panel" role="dialog" aria-label="For grown-ups">
+    <h2>For grown-ups</h2>
+    <p>Each game has its own settings: press and hold the gear inside the game.</p>
+    <p>To come back here from a game, press and hold the house.</p>
+    <p>To install: on iPad or iPhone, Safari → Share → <b>Add to Home Screen</b>. On Android, Chrome menu → <b>Install app</b>.</p>
+    <p id="offline"></p>
+    <button class="btn" id="close">Done</button>
+  </div>
+</div>
+
+<script src="shared/shell.js"></script>
+<script>
+document.querySelectorAll('.game').forEach(a=>a.addEventListener('click',e=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey)return;
+  e.preventDefault();Shell.go(a.getAttribute('href'));
+}));
+Shell.hold(document.getElementById('gear'),'Hold to open',()=>{document.getElementById('set').hidden=false;showStatus()}).classList.add('right');
+document.getElementById('close').addEventListener('click',()=>{document.getElementById('set').hidden=true});
+// Offline status and version. The version is part of the name of the saved copy (see sw.js).
+async function showStatus(){
+  let v='';
+  try{for(const k of await caches.keys())if(k.startsWith('game-time ')&&await(await caches.open(k)).match('./'))v=k.slice(10)}catch(e){}
+  document.getElementById('offline').textContent=v?'Works without internet: yes. Version '+v+'.':'Works without internet: not yet. Open this page once while online.';
+}
+// A new version arrived while the menu is showing: show it (games pick it up when next opened).
+if('serviceWorker' in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});
+</script>
+</body>
+</html>

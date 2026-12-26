@@ -2,9 +2,9 @@
 
 A gentle counting game for young children who are still learning numbers. Drag apples into a blender until you reach the number on the recipe card. The lid closes, each apple is counted aloud, the blender whirs and a cheer plays.
 
-It runs in any modern browser and is designed for iPad / touch screens. It's a single HTML file with no build step and no dependencies.
+It runs in any modern browser and is designed for iPad / touch screens. It's a single HTML file with no build step. The font and the home button come from `../shared/`, and the game still works without them.
 
-**Play it:** `https://<your-username>.github.io/juice-time/` (after GitHub Pages is enabled; see below)
+**Play it:** https://krishnantech.github.io/spectrum-lab/juice-time/
 
 ## Why it's built this way
 
@@ -28,7 +28,9 @@ Levels go 1, 2, 3… up to a chosen maximum, then mix randomly within that range
 
 Tap the recipe card at any time to hear the instruction again.
 
-**iPad tips:** make sure silent mode is off. For a full-screen, app-like experience, use Safari → Share → **Add to Home Screen**.
+**iPad tips:** make sure silent mode is off. For a full-screen app that works without internet, [install the menu](../README.md#install-it).
+
+To go back to the menu, press and **hold** the house in the top-left corner for 1 second. On the start screen, a tap is enough.
 
 ## Grown-up settings
 
@@ -58,7 +60,7 @@ Settings, progress and custom sounds are saved only in that browser on that devi
 ## Run it locally / host it
 
 - **Locally:** download `index.html` and open it in Chrome, Edge, Safari or Firefox on a computer.
-- **GitHub Pages:** repo **Settings → Pages → Deploy from a branch → `main` / root**. The game is then available at `https://<your-username>.github.io/<repo-name>/`.
+- **Online:** https://krishnantech.github.io/spectrum-lab/juice-time/, or from the [menu of all the games](../), which can be installed and works without internet. It's published automatically from `main`.
 
 ## Ideas / roadmap
 
@@ -68,7 +70,7 @@ Settings, progress and custom sounds are saved only in that browser on that devi
 
 ## Credits and disclaimer
 
-Inspired by the "Moose Juice" activity in *Moose Math*. This project is **not affiliated with, endorsed by, or connected to** Duck Duck Moose or Khan Academy. All code, artwork (inline SVG) and synthesized sounds here are original. Font: [Baloo 2](https://fonts.google.com/specimen/Baloo+2) (SIL Open Font License), loaded from Google Fonts.
+Inspired by the "Moose Juice" activity in *Moose Math*. This project is **not affiliated with, endorsed by, or connected to** Duck Duck Moose or Khan Academy. All code, artwork (inline SVG) and synthesized sounds here are original. Font: [Baloo 2](https://fonts.google.com/specimen/Baloo+2) (SIL Open Font License), in `../shared/`.
 
 ## License
 

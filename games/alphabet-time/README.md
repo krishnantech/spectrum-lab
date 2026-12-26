@@ -5,7 +5,7 @@ A gentle alphabet-learning game for young children who like tracing on a screen.
 1. **Trace it.** A big letter fills the screen with a dotted line down the middle. The child follows it with a finger and coloured ink fills in behind.
 2. **Match it.** The letter the child just traced sits on the left. On the right are two pictures, one above the other, each with its name, for example **A**pple and **B**anana. The first letter of each name is a capital and in bold, so it can be matched by eye. Tapping the picture that starts with the letter moves on to the next letter.
 
-It runs in any modern browser and is made for iPad / touch screens. It's a single HTML file with no build step and no dependencies.
+It runs in any modern browser and is made for iPad / touch screens. It's a single HTML file with no build step. The font and the home button come from `../shared/`, and the game still works without them.
 
 ## Why it's built this way
 
@@ -28,7 +28,9 @@ Letters are traced in the usual teaching order and direction (for example, A: le
 
 Tap the speaker in the top-left corner to hear the instruction again. Tap the big letter on the picture screen to hear the letter. The strip at the top shows which letters are done.
 
-**iPad tips:** make sure silent mode is off. For a full-screen, app-like experience, use Safari → Share → **Add to Home Screen**.
+**iPad tips:** make sure silent mode is off. For a full-screen app that works without internet, [install the menu](../README.md#install-it).
+
+To go back to the menu, press and **hold** the house in the top-left corner for 1 second. On the start screen, a tap is enough.
 
 ## Grown-up settings
 
@@ -69,7 +71,7 @@ Speech uses the device's built-in text-to-speech, so the voice differs between d
 ## Run it locally / host it
 
 - **Locally:** download `index.html` and open it in Chrome, Edge, Safari or Firefox.
-- **GitHub Pages:** repo **Settings → Pages → Deploy from a branch → `main` / root**. The game is then at `https://<your-username>.github.io/<repo-name>/games/alphabet-time/`.
+- **Online:** https://krishnantech.github.io/spectrum-lab/alphabet-time/, or from the [menu of all the games](../), which can be installed and works without internet. It's published automatically from `main`.
 
 ## Ideas / roadmap
 
@@ -80,7 +82,7 @@ Speech uses the device's built-in text-to-speech, so the voice differs between d
 
 ## Credits
 
-All code, artwork (inline SVG) and synthesized sounds here are original. Font: [Baloo 2](https://fonts.google.com/specimen/Baloo+2) (SIL Open Font License), loaded from Google Fonts.
+All code, artwork (inline SVG) and synthesized sounds here are original. Font: [Baloo 2](https://fonts.google.com/specimen/Baloo+2) (SIL Open Font License), in `../shared/`.
 
 ## License
 
