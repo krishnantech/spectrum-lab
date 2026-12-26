@@ -6,8 +6,7 @@
 <title>Juice time</title>
 <meta name="claude:search" content="A gentle counting game for young children: drag apples into a blender jar until the number on the recipe card is reached. The lid then closes on its own, each apple is counted out loud, the blender whirs and a cheer plays. Bright kitchen look with a cartoon blender and basket, similar to a smoothie-shop math game.">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/shell.css">
 <style>
 :root{color-scheme:light dark;--wall:light-dark(#ffe39a,#1e2b3d);--wall2:light-dark(#ffd36b,#253650);--counter:light-dark(#2f8f83,#1d5b55);--counter2:light-dark(#257569,#164842);--ink:light-dark(#3a2410,#f4ead8);--card:light-dark(#fffaf0,#2b3b52);--accent:#ff6b57;--glass:rgba(200,236,255,.42);--glassEdge:light-dark(#7fb3cc,#9fd0e6);--base:light-dark(#ff6b57,#e2574a);--jc:#ef5b6b;--bw:min(34vw,50dvh);--fs:calc(var(--bw)*.193);--bd:3.2s}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -32,6 +31,9 @@ header{display:flex;align-items:center;gap:16px}
 #cword{font-size:clamp(26px,5vmin,46px);font-weight:700}
 /* tablets and computers: a much bigger recipe card, so the target number stands out */
 @media (min-width:700px) and (min-height:700px){#card{gap:16px;padding:10px 32px 10px 26px;border-radius:32px}#cnum{font-size:clamp(96px,16vmin,180px)}#card .ic{width:clamp(76px,12vmin,130px)}#cword{font-size:clamp(46px,7vmin,76px)}}
+/* phones held upright: make room for the home button */
+@media (max-width:520px){#card{gap:6px;padding:6px 12px}#cnum{font-size:44px}#card .ic{width:36px;flex:none}#cword{font-size:22px}}
+@media (max-width:360px){#app{padding-left:10px;padding-right:10px}#sccup{display:none}#card{gap:4px;padding:6px 10px}#cnum{font-size:36px}#card .ic{width:28px}#cword{font-size:18px}#scnum{font-size:20px}}
 #spacer{flex:1}
 #score{display:flex;align-items:center;gap:6px;flex:none;white-space:nowrap}
 #score svg{width:clamp(22px,4vmin,34px);flex:none}
@@ -491,5 +493,6 @@ document.querySelectorAll('[data-clear]').forEach(b=>b.addEventListener('click',
 (async()=>{for(const k of ['blender','cheer']){try{const v=await dbGet(k);if(v)status(k,v.name)}catch(e){}}})();
 }
 </script>
+<script src="../shared/shell.js"></script>
 </body>
 </html>
