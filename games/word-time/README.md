@@ -10,7 +10,7 @@ Each word has three levels:
 
 Then the next word starts at level 1.
 
-It runs in any modern browser and is made for iPad / touch screens, **held sideways**. It's a single HTML file with no build step and no dependencies.
+It runs in any modern browser and is made for iPad / touch screens, **held sideways**. It's a single HTML file with no build step. The font and the home button come from `../shared/`, and the game still works without them.
 
 ## Why it's built this way
 
@@ -37,7 +37,9 @@ The game is laid out for a device held sideways. Web pages can't lock the screen
 
 Tap the speaker in the top-left corner to hear the word sounded out again. Tap the picture to hear the word.
 
-**iPad tips:** make sure silent mode is off. For a full-screen, app-like experience, use Safari → Share → **Add to Home Screen**.
+**iPad tips:** make sure silent mode is off. For a full-screen app that works without internet, [install the menu](../README.md#install-it).
+
+To go back to the menu, press and **hold** the house in the top-left corner for 1 second. On the start screen, a tap is enough.
 
 ## Grown-up settings
 
@@ -92,7 +94,7 @@ Speech uses the device's built-in text-to-speech, so the voice differs between d
 ## Run it locally / host it
 
 - **Locally:** download `index.html` and open it in Chrome, Edge, Safari or Firefox. On a computer, make the window wider than it is tall.
-- **GitHub Pages:** repo **Settings → Pages → Deploy from a branch → `main` / root**. The game is then at `https://<your-username>.github.io/<repo-name>/games/word-time/`.
+- **Online:** https://krishnantech.github.io/spectrum-lab/word-time/, or from the [menu of all the games](../), which can be installed and works without internet. It's published automatically from `main`.
 
 ## Tests
 
@@ -124,7 +126,7 @@ Screenshots of each step are saved in `tests/screenshots/`. They aren't committe
 
 ## Credits
 
-All code, artwork (inline SVG) and synthesized sounds here are original. Font: [Baloo 2](https://fonts.google.com/specimen/Baloo+2) (SIL Open Font License), loaded from Google Fonts.
+All code, artwork (inline SVG) and synthesized sounds here are original. Font: [Baloo 2](https://fonts.google.com/specimen/Baloo+2) (SIL Open Font License), in `../shared/`.
 
 ## License
 

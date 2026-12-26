@@ -8,6 +8,7 @@ on:
     branches: [ main ]
     paths:
       - 'games/**'
+      - 'scripts/build-games-site.sh'
       - '.github/workflows/deploy-games.yml'
   workflow_dispatch:
 
@@ -30,11 +31,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Collect the games (without tests and READMEs)
-        run: |
-          mkdir _site
-          rsync -a --exclude=tests --exclude=README.md games/ _site/
-          find _site -type f
+      - name: Build the site (copies the games, fills in offline support)
+        run: scripts/build-games-site.sh _site
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

@@ -6,6 +6,11 @@
 <title>Game time</title>
 <meta name="description" content="Gentle games for young children: counting, letters and spelling.">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Game time">
+<meta name="theme-color" content="#ffe9a8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="shared/shell.css">
 <style>
 :root{color-scheme:light dark;--wall:light-dark(#ffe9a8,#1e2b3d);--wall2:light-dark(#ffd98a,#253650);--ink:light-dark(#3a2410,#f4ead8);--card:light-dark(#fffaf0,#2b3b52);--accent:#ff6b57}
@@ -81,6 +86,8 @@ h1{flex:1;margin:0 0 0 52px;text-align:center;font-size:clamp(32px,7vmin,64px);l
     <h2>For grown-ups</h2>
     <p>Each game has its own settings: press and hold the gear inside the game.</p>
     <p>To come back here from a game, press and hold the house.</p>
+    <p>To install: on iPad or iPhone, Safari → Share → <b>Add to Home Screen</b>. On Android, Chrome menu → <b>Install app</b>.</p>
+    <p id="offline"></p>
     <button class="btn" id="close">Done</button>
   </div>
 </div>
@@ -91,8 +98,16 @@ document.querySelectorAll('.game').forEach(a=>a.addEventListener('click',e=>{
   if(e.metaKey||e.ctrlKey||e.shiftKey)return;
   e.preventDefault();Shell.go(a.getAttribute('href'));
 }));
-Shell.hold(document.getElementById('gear'),'Hold to open',()=>{document.getElementById('set').hidden=false}).classList.add('right');
+Shell.hold(document.getElementById('gear'),'Hold to open',()=>{document.getElementById('set').hidden=false;showStatus()}).classList.add('right');
 document.getElementById('close').addEventListener('click',()=>{document.getElementById('set').hidden=true});
+// Offline status and version. The version is part of the name of the saved copy (see sw.js).
+async function showStatus(){
+  let v='';
+  try{for(const k of await caches.keys())if(k.startsWith('game-time ')&&await(await caches.open(k)).match('./'))v=k.slice(10)}catch(e){}
+  document.getElementById('offline').textContent=v?'Works without internet: yes. Version '+v+'.':'Works without internet: not yet. Open this page once while online.';
+}
+// A new version arrived while the menu is showing: show it (games pick it up when next opened).
+if('serviceWorker' in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});
 </script>
 </body>
 </html>

@@ -1,4 +1,5 @@
-// Shared by the menu and every game. In a game it adds the home button:
+// Shared by the menu and every game. It turns on offline support (sw.js), and in a game it adds
+// the home button:
 //  - while playing: press and hold for 1 second, like the settings gear, so a child
 //    doesn't leave by accident
 //  - on the start and finished screens: a tap is enough
@@ -40,6 +41,7 @@ function homeButton(needsHold){
   return b;
 }
 window.Shell={go,hold};
+if('serviceWorker' in navigator&&!local)navigator.serviceWorker.register(new URL('../sw.js',document.currentScript.src),{updateViaCache:'none'}).catch(()=>{});
 if(document.documentElement.hasAttribute('data-menu'))return;
 const at=(sel,needsHold)=>{const el=document.querySelector(sel);if(el)el.prepend(homeButton(needsHold))};
 at('header',true);
